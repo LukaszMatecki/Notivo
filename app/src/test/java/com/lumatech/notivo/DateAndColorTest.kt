@@ -95,7 +95,7 @@ class DateAndColorTest {
     @Test
     fun `AppPreferences font scales and default font family are valid`() {
         val defaults = AppPreferences()
-        assertEquals(AppFontFamily.OUTFIT, defaults.fontFamily)
+        assertEquals(AppFontFamily.MISANS, defaults.fontFamily)
         assertEquals(0.85f, FontSizeOption.SMALL.scaleFactor, 0.001f)
         assertEquals(1.0f, FontSizeOption.MEDIUM.scaleFactor, 0.001f)
         assertEquals(1.25f, FontSizeOption.LARGE.scaleFactor, 0.001f)

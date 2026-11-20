@@ -40,7 +40,7 @@ class PreferencesManager(context: Context) : PreferencesRepository {
             noteLayoutMode = parseEnum(prefs.getString(KEY_LAYOUT_MODE, null), NoteLayoutMode.GRID),
             sortOrder = parseEnum(prefs.getString(KEY_SORT_ORDER, null), SortOrder.UPDATED_DESC),
             fontSizeOption = parseEnum(prefs.getString(KEY_FONT_SIZE, null), FontSizeOption.MEDIUM),
-            fontFamily = parseEnum(prefs.getString(KEY_FONT_FAMILY, null), AppFontFamily.OUTFIT),
+            fontFamily = parseEnum(prefs.getString(KEY_FONT_FAMILY, null), AppFontFamily.MISANS),
             defaultNoteColorHex = prefs.getString(KEY_DEFAULT_NOTE_COLOR, null),
             biometricEnabled = prefs.getBoolean(KEY_BIOMETRIC_ENABLED, true),
             highPriorityNotifications = prefs.getBoolean(KEY_HIGH_PRIORITY_NOTIFS, false)

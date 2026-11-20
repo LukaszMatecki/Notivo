@@ -113,6 +113,7 @@
     <string name="task_new_title">Nowe zadanie</string>
     <string name="task_edit_title">Edytuj zadanie</string>
     <string name="task_field_title">Nazwa zadania</string>
+    <string name="task_title_required">Podaj nazwę zadania</string>
     <string name="task_field_description">Opis (opcjonalnie)</string>
     <string name="task_field_due_date">Termin</string>
     <string name="task_due_date_none">Brak terminu</string>
@@ -207,6 +208,8 @@
     <string name="font_small">Mała</string>
     <string name="font_medium">Średnia</string>
     <string name="font_large">Duża</string>
+    <string name="font_family_misans">MiSans (Xiaomi Notes)</string>
+    <string name="font_family_misans_desc">Czysty, minimalistyczny krój z Xiaomi HyperOS i Notatek</string>
     <string name="font_family_outfit">Outfit</string>
     <string name="font_family_outfit_desc">Nowoczesna, wyrazista z lekkimi podpisami (SIL OFL)</string>
     <string name="font_family_jakarta">Plus Jakarta Sans</string>
@@ -222,6 +225,11 @@
     <string name="action_ok">Rozumiem</string>
     <string name="layout_grid">Siatka (kafelki)</string>
     <string name="layout_list">Widok listy</string>
+    <string name="settings_layout_mode_subtitle">Wybierz sposób wyświetlania swoich notatek</string>
+    <string name="layout_grid_short">Siatka</string>
+    <string name="layout_grid_desc">2 kolumny</string>
+    <string name="layout_list_short">Lista</string>
+    <string name="layout_list_desc">Jedna kolumna</string>
     <string name="theme_system">Systemowy (domyślny)</string>
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>

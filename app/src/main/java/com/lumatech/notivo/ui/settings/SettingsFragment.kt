@@ -172,6 +172,7 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
             val prefs = state.preferences
             binding.tvValueFontFamily.setText(
                 when (prefs.fontFamily) {
+                    AppFontFamily.MISANS -> R.string.font_family_misans
                     AppFontFamily.OUTFIT -> R.string.font_family_outfit
                     AppFontFamily.PLUS_JAKARTA_SANS -> R.string.font_family_jakarta
                     AppFontFamily.POPPINS -> R.string.font_family_poppins
@@ -250,6 +251,11 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
         val entries = AppFontFamily.entries
         val options = entries.mapIndexed { index, family ->
             val (titleRes, descRes, fontRes) = when (family) {
+                AppFontFamily.MISANS -> Triple(
+                    R.string.font_family_misans,
+                    R.string.font_family_misans_desc,
+                    R.font.misans
+                )
                 AppFontFamily.OUTFIT -> Triple(
                     R.string.font_family_outfit,
                     R.string.font_family_outfit_desc,
@@ -333,24 +339,54 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
 
     private fun showLayoutModeSheet() {
         val current = viewModel.uiState.value.preferences.noteLayoutMode
-        val entries = NoteLayoutMode.entries
-        val options = entries.mapIndexed { index, mode ->
-            NotivoOptionSheet.OptionItem(
-                id = index,
-                title = getString(
-                    if (mode == NoteLayoutMode.GRID) R.string.layout_grid else R.string.layout_list
-                ),
-                iconRes = if (mode == NoteLayoutMode.GRID) R.drawable.ic_grid_view else R.drawable.ic_list_view,
-                isSelected = mode == current
-            )
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
+        val sheetBinding = com.lumatech.notivo.databinding.BottomSheetLayoutModeBinding.inflate(layoutInflater)
+        dialog.setContentView(sheetBinding.root)
+
+        fun updateCardStyles(selectedMode: NoteLayoutMode) {
+            val selectedContainer = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_primary_container)
+            val selectedContent = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_on_primary_container)
+            val normalContainer = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_surface)
+            val normalTitleColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_on_surface)
+            val normalDescColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_on_surface_variant)
+            val primaryColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_primary)
+            val density = resources.displayMetrics.density
+            val strokePx = (2f * density).toInt()
+
+            val isGrid = selectedMode == NoteLayoutMode.GRID
+            sheetBinding.cardLayoutGrid.setCardBackgroundColor(if (isGrid) selectedContainer else normalContainer)
+            sheetBinding.cardLayoutGrid.strokeWidth = if (isGrid) strokePx else 0
+            sheetBinding.cardLayoutGrid.strokeColor = primaryColor
+            sheetBinding.ivGridIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (isGrid) selectedContent else normalTitleColor)
+            sheetBinding.tvGridTitle.setTextColor(if (isGrid) selectedContent else normalTitleColor)
+            sheetBinding.tvGridStatus.setTextColor(if (isGrid) selectedContent else normalDescColor)
+
+            val isList = selectedMode == NoteLayoutMode.LIST
+            sheetBinding.cardLayoutList.setCardBackgroundColor(if (isList) selectedContainer else normalContainer)
+            sheetBinding.cardLayoutList.strokeWidth = if (isList) strokePx else 0
+            sheetBinding.cardLayoutList.strokeColor = primaryColor
+            sheetBinding.ivListIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (isList) selectedContent else normalTitleColor)
+            sheetBinding.tvListTitle.setTextColor(if (isList) selectedContent else normalTitleColor)
+            sheetBinding.tvListStatus.setTextColor(if (isList) selectedContent else normalDescColor)
         }
-        NotivoOptionSheet.show(
-            context = requireContext(),
-            title = getString(R.string.settings_layout_mode),
-            options = options
-        ) { selected ->
-            viewModel.updateLayoutMode(entries[selected.id])
+
+        updateCardStyles(current)
+
+        sheetBinding.cardLayoutGrid.setOnClickListener {
+            sheetBinding.cardLayoutGrid.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            updateCardStyles(NoteLayoutMode.GRID)
+            viewModel.updateLayoutMode(NoteLayoutMode.GRID)
+            sheetBinding.root.postDelayed({ dialog.dismiss() }, 180)
         }
+
+        sheetBinding.cardLayoutList.setOnClickListener {
+            sheetBinding.cardLayoutList.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            updateCardStyles(NoteLayoutMode.LIST)
+            viewModel.updateLayoutMode(NoteLayoutMode.LIST)
+            sheetBinding.root.postDelayed({ dialog.dismiss() }, 180)
+        }
+
+        dialog.show()
     }
 
     private fun showThemeSheet() {

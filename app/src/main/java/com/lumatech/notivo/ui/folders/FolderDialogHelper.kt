@@ -74,12 +74,33 @@ object FolderDialogHelper {
         }
         refreshSwatches()
 
+        sheetBinding.etFolderName.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                if (!s.isNullOrBlank()) {
+                    sheetBinding.tilFolderName.error = null
+                }
+            }
+        })
+
         sheetBinding.btnCancelFolder.setOnClickListener { dialog.dismiss() }
         sheetBinding.btnSaveFolder.setOnClickListener {
             val name = sheetBinding.etFolderName.text?.toString()?.trim().orEmpty()
             if (name.isEmpty()) {
-                sheetBinding.etFolderName.error = context.getString(R.string.folder_name_hint)
+                sheetBinding.tilFolderName.error = context.getString(R.string.folder_name_hint)
                 sheetBinding.etFolderName.requestFocus()
+                sheetBinding.tilFolderName.animate()
+                    .translationX(12f)
+                    .setDuration(45)
+                    .withEndAction {
+                        sheetBinding.tilFolderName.animate()
+                            .translationX(-12f)
+                            .setDuration(45)
+                            .withEndAction {
+                                sheetBinding.tilFolderName.animate().translationX(0f).setDuration(45).start()
+                            }.start()
+                    }.start()
                 return@setOnClickListener
             }
             dialog.dismiss()

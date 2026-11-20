@@ -1,9 +1,11 @@
 package com.lumatech.notivo.ui.tasks
 
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.setFragmentResult
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -97,10 +99,30 @@ class TaskEditorBottomSheet : BottomSheetDialogFragment() {
             renderDueDateButton()
         }
 
+        binding.etTaskTitle.doAfterTextChanged {
+            if (!it.isNullOrBlank()) {
+                binding.tilTaskTitle.error = null
+            }
+        }
+
         binding.btnSaveTask.setOnClickListener {
             val title = binding.etTaskTitle.text?.toString()?.trim().orEmpty()
             if (title.isEmpty()) {
-                binding.etTaskTitle.error = getString(R.string.task_field_title)
+                binding.etTaskTitle.error = null
+                binding.tilTaskTitle.error = getString(R.string.task_title_required)
+                binding.etTaskTitle.requestFocus()
+                binding.tilTaskTitle.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                binding.tilTaskTitle.animate()
+                    .translationX(14f)
+                    .setDuration(45)
+                    .withEndAction {
+                        binding.tilTaskTitle.animate()
+                            .translationX(-14f)
+                            .setDuration(45)
+                            .withEndAction {
+                                binding.tilTaskTitle.animate().translationX(0f).setDuration(45).start()
+                            }.start()
+                    }.start()
                 return@setOnClickListener
             }
 

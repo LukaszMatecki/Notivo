@@ -40,6 +40,7 @@ enum class FontSizeOption(val scaleFactor: Float) {
  * Bundled typography families licensed under SIL Open Font License 1.1 or system default.
  */
 enum class AppFontFamily {
+    MISANS,
     OUTFIT,
     PLUS_JAKARTA_SANS,
     POPPINS,
@@ -55,7 +56,7 @@ data class AppPreferences(
     val noteLayoutMode: NoteLayoutMode = NoteLayoutMode.GRID,
     val sortOrder: SortOrder = SortOrder.UPDATED_DESC,
     val fontSizeOption: FontSizeOption = FontSizeOption.MEDIUM,
-    val fontFamily: AppFontFamily = AppFontFamily.OUTFIT,
+    val fontFamily: AppFontFamily = AppFontFamily.MISANS,
     val defaultNoteColorHex: String? = null,
     val biometricEnabled: Boolean = true,
     val highPriorityNotifications: Boolean = false

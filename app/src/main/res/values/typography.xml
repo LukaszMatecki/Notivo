@@ -259,6 +259,57 @@
     <style name="TextAppearance.Notivo.M3.LabelMedium.Lato" parent="TextAppearance.Material3.LabelMedium"><item name="fontFamily">@font/lato_regular</item><item name="android:fontFamily">@font/lato_regular</item><item name="android:textSize">12sp</item></style>
     <style name="TextAppearance.Notivo.M3.LabelSmall.Lato" parent="TextAppearance.Material3.LabelSmall"><item name="fontFamily">@font/lato_regular</item><item name="android:fontFamily">@font/lato_regular</item><item name="android:textSize">11.5sp</item></style>
 
+    <!-- ==================== MISANS (Xiaomi HyperOS / Notes) ==================== -->
+    <style name="ThemeOverlay.Notivo.Font.MiSans" parent="">
+        <item name="textAppearanceNotivoDisplay">@style/TextAppearance.Notivo.Display.MiSans</item>
+        <item name="textAppearanceNotivoStatNumber">@style/TextAppearance.Notivo.StatNumber.MiSans</item>
+        <item name="textAppearanceNotivoTitleLarge">@style/TextAppearance.Notivo.TitleLarge.MiSans</item>
+        <item name="textAppearanceNotivoTitleMedium">@style/TextAppearance.Notivo.TitleMedium.MiSans</item>
+        <item name="textAppearanceNotivoSectionHeader">@style/TextAppearance.Notivo.SectionHeader.MiSans</item>
+        <item name="textAppearanceNotivoSubtitleLight">@style/TextAppearance.Notivo.SubtitleLight.MiSans</item>
+        <item name="textAppearanceNotivoMetaLight">@style/TextAppearance.Notivo.MetaLight.MiSans</item>
+
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Notivo.M3.DisplayLarge.MiSans</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Notivo.M3.DisplayMedium.MiSans</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Notivo.M3.DisplaySmall.MiSans</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Notivo.M3.HeadlineLarge.MiSans</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Notivo.M3.HeadlineMedium.MiSans</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Notivo.M3.HeadlineSmall.MiSans</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Notivo.M3.TitleLarge.MiSans</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Notivo.M3.TitleMedium.MiSans</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Notivo.M3.TitleSmall.MiSans</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Notivo.M3.BodyLarge.MiSans</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Notivo.M3.BodyMedium.MiSans</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Notivo.M3.BodySmall.MiSans</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Notivo.M3.LabelLarge.MiSans</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Notivo.M3.LabelMedium.MiSans</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Notivo.M3.LabelSmall.MiSans</item>
+    </style>
+
+    <style name="TextAppearance.Notivo.Display.MiSans" parent="TextAppearance.Notivo.Display.Outfit"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.StatNumber.MiSans" parent="TextAppearance.Notivo.StatNumber.Outfit"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.TitleLarge.MiSans" parent="TextAppearance.Notivo.TitleLarge.Outfit"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.TitleMedium.MiSans" parent="TextAppearance.Notivo.TitleMedium.Outfit"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.SectionHeader.MiSans" parent="TextAppearance.Notivo.SectionHeader.Outfit"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.SubtitleLight.MiSans" parent="TextAppearance.Notivo.SubtitleLight.Outfit"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item></style>
+    <style name="TextAppearance.Notivo.MetaLight.MiSans" parent="TextAppearance.Notivo.MetaLight.Outfit"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item></style>
+
+    <style name="TextAppearance.Notivo.M3.DisplayLarge.MiSans" parent="TextAppearance.Material3.DisplayLarge"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.M3.DisplayMedium.MiSans" parent="TextAppearance.Material3.DisplayMedium"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.M3.DisplaySmall.MiSans" parent="TextAppearance.Material3.DisplaySmall"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.M3.HeadlineLarge.MiSans" parent="TextAppearance.Material3.HeadlineLarge"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.M3.HeadlineMedium.MiSans" parent="TextAppearance.Material3.HeadlineMedium"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.M3.HeadlineSmall.MiSans" parent="TextAppearance.Material3.HeadlineSmall"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.M3.TitleLarge.MiSans" parent="TextAppearance.Material3.TitleLarge"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.M3.TitleMedium.MiSans" parent="TextAppearance.Material3.TitleMedium"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item></style>
+    <style name="TextAppearance.Notivo.M3.TitleSmall.MiSans" parent="TextAppearance.Material3.TitleSmall"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">normal</item></style>
+    <style name="TextAppearance.Notivo.M3.BodyLarge.MiSans" parent="TextAppearance.Material3.BodyLarge"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textSize">15.5sp</item></style>
+    <style name="TextAppearance.Notivo.M3.BodyMedium.MiSans" parent="TextAppearance.Material3.BodyMedium"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textSize">14sp</item></style>
+    <style name="TextAppearance.Notivo.M3.BodySmall.MiSans" parent="TextAppearance.Material3.BodySmall"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textSize">12.5sp</item></style>
+    <style name="TextAppearance.Notivo.M3.LabelLarge.MiSans" parent="TextAppearance.Material3.LabelLarge"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">bold</item><item name="android:textSize">14sp</item></style>
+    <style name="TextAppearance.Notivo.M3.LabelMedium.MiSans" parent="TextAppearance.Material3.LabelMedium"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">normal</item><item name="android:textSize">12sp</item></style>
+    <style name="TextAppearance.Notivo.M3.LabelSmall.MiSans" parent="TextAppearance.Material3.LabelSmall"><item name="fontFamily">@font/font_misans</item><item name="android:fontFamily">@font/font_misans</item><item name="android:textStyle">normal</item><item name="android:textSize">11.5sp</item></style>
+
     <!-- ==================== SYSTEM (Roboto) ==================== -->
     <style name="ThemeOverlay.Notivo.Font.System" parent="">
         <item name="textAppearanceNotivoDisplay">@style/TextAppearance.Notivo.Display.System</item>

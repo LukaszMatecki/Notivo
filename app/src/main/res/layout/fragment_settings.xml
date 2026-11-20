@@ -47,14 +47,15 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingBottom="32dp">
+            android:paddingBottom="48dp">
 
             <!-- Section: Style -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginTop="12dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="6dp"
                 android:text="@string/settings_section_style"
                 android:textAppearance="?attr/textAppearanceNotivoSectionHeader" />
 
@@ -252,8 +253,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="32dp"
+                android:layout_marginBottom="6dp"
                 android:text="@string/settings_section_security"
                 android:textAppearance="?attr/textAppearanceNotivoSectionHeader" />
 
@@ -372,8 +374,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="32dp"
+                android:layout_marginBottom="6dp"
                 android:text="@string/settings_section_reminders"
                 android:textAppearance="?attr/textAppearanceNotivoSectionHeader" />
 
@@ -427,8 +430,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="32dp"
+                android:layout_marginBottom="6dp"
                 android:text="@string/settings_section_data"
                 android:textAppearance="?attr/textAppearanceNotivoSectionHeader" />
 
@@ -503,8 +507,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="32dp"
+                android:layout_marginBottom="6dp"
                 android:text="@string/settings_section_about"
                 android:textAppearance="?attr/textAppearanceNotivoSectionHeader" />
 

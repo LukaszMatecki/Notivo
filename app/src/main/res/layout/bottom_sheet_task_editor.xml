@@ -24,10 +24,13 @@
         android:textAppearance="?attr/textAppearanceNotivoTitleLarge" />
 
     <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilTaskTitle"
         style="@style/Widget.Notivo.TextInputLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
+        app:errorEnabled="true"
+        app:errorIconDrawable="@null"
         android:hint="@string/task_field_title">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -107,10 +110,15 @@
             android:layout_height="wrap_content"
             android:text="@string/priority_low"
             android:textColor="@color/selector_pill_chip_text"
-            app:checkedIconTint="@color/notivo_on_primary_container"
+            android:textSize="13.5sp"
+            app:checkedIconVisible="false"
             app:chipBackgroundColor="@color/selector_pill_chip_sheet_bg"
             app:chipSurfaceColor="@android:color/transparent"
-            app:chipCornerRadius="24dp"
+            app:chipCornerRadius="19dp"
+            app:chipMinHeight="38dp"
+            app:chipStartPadding="12dp"
+            app:chipEndPadding="12dp"
+            app:ensureMinTouchTargetSize="false"
             app:chipStrokeWidth="0dp"
             app:shapeAppearance="@style/ShapeAppearance.Notivo.ChipPill" />
 
@@ -122,10 +130,15 @@
             android:checked="true"
             android:text="@string/priority_medium"
             android:textColor="@color/selector_pill_chip_text"
-            app:checkedIconTint="@color/notivo_on_primary_container"
+            android:textSize="13.5sp"
+            app:checkedIconVisible="false"
             app:chipBackgroundColor="@color/selector_pill_chip_sheet_bg"
             app:chipSurfaceColor="@android:color/transparent"
-            app:chipCornerRadius="24dp"
+            app:chipCornerRadius="19dp"
+            app:chipMinHeight="38dp"
+            app:chipStartPadding="12dp"
+            app:chipEndPadding="12dp"
+            app:ensureMinTouchTargetSize="false"
             app:chipStrokeWidth="0dp"
             app:shapeAppearance="@style/ShapeAppearance.Notivo.ChipPill" />
 
@@ -136,10 +149,15 @@
             android:layout_height="wrap_content"
             android:text="@string/priority_high"
             android:textColor="@color/selector_pill_chip_text"
-            app:checkedIconTint="@color/notivo_on_primary_container"
+            android:textSize="13.5sp"
+            app:checkedIconVisible="false"
             app:chipBackgroundColor="@color/selector_pill_chip_sheet_bg"
             app:chipSurfaceColor="@android:color/transparent"
-            app:chipCornerRadius="24dp"
+            app:chipCornerRadius="19dp"
+            app:chipMinHeight="38dp"
+            app:chipStartPadding="12dp"
+            app:chipEndPadding="12dp"
+            app:ensureMinTouchTargetSize="false"
             app:chipStrokeWidth="0dp"
             app:shapeAppearance="@style/ShapeAppearance.Notivo.ChipPill" />
     </com.google.android.material.chip.ChipGroup>

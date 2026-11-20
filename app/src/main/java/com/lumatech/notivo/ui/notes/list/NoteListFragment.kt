@@ -261,7 +261,6 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
                     if (viewModel.isFolderUnlocked(folder)) {
                         viewModel.selectFilter(NoteFilter.ByFolder(folder.id))
                     } else {
-                        // Reset selection visually until user authorizes private folder
                         renderedFilterSignature = ""
                         renderFilterChips(folders, activeFilter)
                         requestPrivateFolderUnlock(folder)
@@ -269,16 +268,6 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
                 }
             )
         }
-
-        chipGroup.addView(
-            createFilterChip(
-                text = getString(R.string.filter_unassigned),
-                checked = activeFilter is NoteFilter.Unassigned,
-                showLock = false
-            ) {
-                viewModel.selectFilter(NoteFilter.Unassigned)
-            }
-        )
     }
 
     private fun createFilterChip(
@@ -310,7 +299,7 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         chipStrokeWidth = 0f
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
         shapeAppearanceModel = ShapeAppearanceModel.builder()
-            .setAllCornerSizes(ShapeAppearanceModel.PILL)
+            .setAllCornerSizes(19f * density)
             .build()
         chipMinHeight = 38f * density
         chipStartPadding = 12f * density

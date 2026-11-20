@@ -24,10 +24,13 @@
         android:textAppearance="?attr/textAppearanceNotivoTitleLarge" />
 
     <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilFolderName"
         style="@style/Widget.Notivo.TextInputLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
+        app:errorEnabled="true"
+        app:errorIconDrawable="@null"
         android:hint="@string/folder_name_hint">
 
         <com.google.android.material.textfield.TextInputEditText
