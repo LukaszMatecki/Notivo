@@ -89,6 +89,10 @@ class TaskAdapter(
 
             pendingToggleIds.remove(task.id)
             binding.taskCardRoot.animate().cancel()
+            binding.taskCardRoot.translationX = 0f
+            binding.taskCardRoot.translationY = 0f
+            binding.taskCardRoot.scaleX = 1f
+            binding.taskCardRoot.scaleY = 1f
             binding.cbTaskDone.setOnCheckedChangeListener(null)
             binding.cbTaskDone.isChecked = task.isCompleted
             binding.tvTaskTitle.text = task.title
@@ -121,7 +125,7 @@ class TaskAdapter(
                 binding.tvTaskMeta.visibility = View.GONE
             }
 
-            binding.viewPriorityDot.backgroundTintList = ColorStateList.valueOf(
+            binding.viewPriorityStripe.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(context, task.priority.colorRes())
             )
 

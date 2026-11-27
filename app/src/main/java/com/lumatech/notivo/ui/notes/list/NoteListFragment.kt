@@ -1,14 +1,17 @@
 package com.lumatech.notivo.ui.notes.list
 
+import android.animation.ValueAnimator
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.TypedValue
+import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.setFragmentResultListener
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import com.google.android.material.chip.Chip
 import com.google.android.material.shape.ShapeAppearanceModel
@@ -21,18 +24,22 @@ import com.lumatech.notivo.domain.model.NoteFilter
 import com.lumatech.notivo.domain.model.NoteLayoutMode
 import com.lumatech.notivo.ui.common.BindingFragment
 import com.lumatech.notivo.ui.common.ExpandableFabView
+import com.lumatech.notivo.ui.common.NotivoAnimations
 import com.lumatech.notivo.ui.common.NotivoOptionSheet
 import com.lumatech.notivo.ui.common.NotivoSnackbarHelper
 import com.lumatech.notivo.ui.common.NotivoViewModelFactory
+import com.lumatech.notivo.ui.common.PullToRevealSearchHelper
 import com.lumatech.notivo.ui.common.collectWithLifecycle
 import com.lumatech.notivo.ui.common.navigateSafely
+import com.lumatech.notivo.ui.common.performHapticSafe
+import com.lumatech.notivo.ui.common.putRevealOrigin
 import com.lumatech.notivo.ui.common.serviceLocator
 import com.lumatech.notivo.ui.folders.FolderDialogHelper
 import com.lumatech.notivo.ui.folders.FolderManagerFragment
 import com.lumatech.notivo.ui.security.AuthGateHelper
 
 /**
- * Primary notes screen featuring persistent search, folder filter chips, sort/layout controls,
+ * Primary notes screen featuring pull-to-reveal search, animated folder filter chips,
  * staggered grid/list view, contextual long-press menu, and an expandable FAB.
  */
 class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
@@ -42,9 +49,22 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         NotivoViewModelFactory(serviceLocator)
     }
 
+    private data class ChipEntry(
+        val filter: NoteFilter,
+        val showLock: Boolean,
+        val chip: Chip,
+        var colorAnimator: ValueAnimator? = null
+    )
+
     private lateinit var noteAdapter: NoteAdapter
     private var currentLayoutMode: NoteLayoutMode? = null
-    private var renderedFilterSignature: String = ""
+    private var renderedFoldersSignature: String = ""
+    private var lastChipFilter: NoteFilter? = null
+    private var lastCommittedFilter: NoteFilter? = null
+    private var filterAnimGeneration: Int = 0
+    private val chipEntries = mutableListOf<ChipEntry>()
+    private var searchHelper: PullToRevealSearchHelper? = null
+    private var defaultItemAnimator: RecyclerView.ItemAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,7 +117,11 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         super.onViewCreated(view, savedInstanceState)
 
         currentLayoutMode = null
-        renderedFilterSignature = ""
+        renderedFoldersSignature = ""
+        lastChipFilter = null
+        lastCommittedFilter = null
+        filterAnimGeneration = 0
+        chipEntries.clear()
 
         setupRecyclerView()
         setupSearchBar()
@@ -106,29 +130,45 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         observeViewModel()
     }
 
+    override fun onDestroyView() {
+        chipEntries.forEach { it.colorAnimator?.cancel() }
+        chipEntries.clear()
+        searchHelper?.detach()
+        searchHelper = null
+        defaultItemAnimator = null
+        super.onDestroyView()
+    }
+
     private fun setupRecyclerView() {
         noteAdapter = NoteAdapter(
             compactHorizontal = false,
-            onNoteClick = { note -> handleNoteClicked(note) },
+            onNoteClick = { note, card -> handleNoteClicked(note, card) },
             onNoteLongClick = { note, anchor -> showNoteContextMenu(note, anchor) }
         )
+        defaultItemAnimator = binding.rvNotes.itemAnimator
         binding.rvNotes.adapter = noteAdapter
     }
 
     private fun setupSearchBar() {
+        searchHelper = PullToRevealSearchHelper(
+            searchContainer = binding.searchBarContainer,
+            searchInput = binding.etSearchNotes,
+            clearButton = binding.btnClearSearch,
+            recyclerView = binding.rvNotes,
+            emptyView = binding.emptyNotesContainer,
+            rootContainer = binding.notesRootContent,
+            aboveAnchorView = binding.chipsScrollView
+        )
+
         binding.etSearchNotes.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val text = s?.toString().orEmpty()
-                binding.btnClearSearch.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+                searchHelper?.onTextChanged(text)
                 viewModel.onSearchQueryChanged(text)
             }
         })
-
-        binding.btnClearSearch.setOnClickListener {
-            binding.etSearchNotes.setText("")
-        }
     }
 
     private fun setupToolbarAndControls() {
@@ -138,12 +178,12 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         binding.btnSettings.setOnClickListener {
             navigateSafely(R.id.settingsFragment)
         }
-        binding.btnEmptyCreateNote.setOnClickListener {
+        binding.btnEmptyCreateNote.setOnClickListener { view ->
             val lockedFolder = viewModel.uiState.value.lockedActiveFolder
             if (lockedFolder != null) {
                 requestPrivateFolderUnlock(lockedFolder)
             } else {
-                createNewNoteInActiveFolder()
+                createNewNoteInActiveFolder(view)
             }
         }
     }
@@ -154,7 +194,7 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
                 ExpandableFabView.FabAction(
                     labelRes = R.string.fab_new_note,
                     iconRes = R.drawable.ic_note_add,
-                    onClick = { createNewNoteInActiveFolder() }
+                    onClickWithAnchor = { anchor -> createNewNoteInActiveFolder(anchor) }
                 ),
                 ExpandableFabView.FabAction(
                     labelRes = R.string.fab_new_folder,
@@ -169,11 +209,51 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         collectWithLifecycle(viewModel.uiState) { state ->
             applyLayoutModeIfNeeded(state.layoutMode)
             renderFilterChips(state.folders, state.activeFilter)
+            searchHelper?.syncWithQuery(state.searchQuery.isNotBlank())
+
+            val isNotesSynced = state.notesFilter == state.activeFilter || state.isCurrentFolderLocked
+            if (!isNotesSynced) return@collectWithLifecycle
+
+            val filterChanged = lastCommittedFilter != null && lastCommittedFilter != state.activeFilter
+            val direction = if (filterChanged) {
+                computeFilterDirection(lastCommittedFilter, state.activeFilter)
+            } else {
+                0
+            }
+            lastCommittedFilter = state.activeFilter
 
             noteAdapter.updateMetadata(state.folders, state.fontSizeOption)
-            noteAdapter.submitList(state.notes)
 
             renderEmptyState(state)
+
+            if (filterChanged && state.notes.isNotEmpty()) {
+                val generation = ++filterAnimGeneration
+                binding.rvNotes.itemAnimator = null
+                noteAdapter.submitList(state.notes) {
+                    if (!isAdded || view == null || generation != filterAnimGeneration) {
+                        return@submitList
+                    }
+                    resetGridSpanAlignment(scrollToTop = true)
+                    NotivoAnimations.animateRecyclerCascade(binding.rvNotes, direction) { 1f }
+                    binding.rvNotes.post {
+                        if (isAdded && view != null && generation == filterAnimGeneration) {
+                            binding.rvNotes.itemAnimator = defaultItemAnimator
+                        }
+                    }
+                }
+            } else {
+                val generation = ++filterAnimGeneration
+                if (binding.rvNotes.itemAnimator == null) {
+                    binding.rvNotes.itemAnimator = defaultItemAnimator
+                }
+                noteAdapter.submitList(state.notes) {
+                    if (!isAdded || view == null || generation != filterAnimGeneration) {
+                        return@submitList
+                    }
+                    resetGridSpanAlignment(scrollToTop = false)
+                    NotivoAnimations.resetRecyclerChildren(binding.rvNotes) { 1f }
+                }
+            }
         }
 
         collectWithLifecycle(viewModel.events) { event ->
@@ -213,6 +293,19 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         }
     }
 
+    private fun resetGridSpanAlignment(scrollToTop: Boolean) {
+        val staggered = binding.rvNotes.layoutManager as? StaggeredGridLayoutManager
+        if (staggered != null) {
+            staggered.invalidateSpanAssignments()
+            if (scrollToTop) {
+                staggered.scrollToPositionWithOffset(0, 0)
+            }
+            binding.rvNotes.requestLayout()
+        } else if (scrollToTop) {
+            binding.rvNotes.scrollToPosition(0)
+        }
+    }
+
     private fun applyLayoutModeIfNeeded(mode: NoteLayoutMode) {
         if (currentLayoutMode == mode) return
         currentLayoutMode = mode
@@ -229,44 +322,97 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         }
     }
 
+    private fun computeFilterDirection(oldFilter: NoteFilter?, newFilter: NoteFilter): Int {
+        if (oldFilter == null) return 0
+        val oldIndex = chipEntries.indexOfFirst { it.filter == oldFilter }
+        val newIndex = chipEntries.indexOfFirst { it.filter == newFilter }
+        if (oldIndex == -1 || newIndex == -1 || oldIndex == newIndex) return 0
+        return if (newIndex > oldIndex) 1 else -1
+    }
+
     private fun renderFilterChips(folders: List<Folder>, activeFilter: NoteFilter) {
-        val signature = buildString {
-            append(activeFilter)
+        val foldersSignature = buildString {
             folders.forEach { append("|${it.id}:${it.name}:${it.isPrivate}") }
         }
-        if (signature == renderedFilterSignature) return
-        renderedFilterSignature = signature
-
         val chipGroup = binding.chipGroupFilters
-        chipGroup.removeAllViews()
 
-        chipGroup.addView(
-            createFilterChip(
+        if (foldersSignature != renderedFoldersSignature) {
+            renderedFoldersSignature = foldersSignature
+            chipEntries.forEach { it.colorAnimator?.cancel() }
+            chipEntries.clear()
+            chipGroup.removeAllViews()
+
+            val allChip = createFilterChip(
                 text = getString(R.string.filter_all),
                 checked = activeFilter is NoteFilter.All,
                 showLock = false
-            ) {
+            ) { chip ->
+                chip.performHapticSafe(HapticFeedbackConstants.KEYBOARD_TAP)
                 viewModel.selectFilter(NoteFilter.All)
             }
-        )
+            chipEntries.add(ChipEntry(NoteFilter.All, showLock = false, chip = allChip))
+            chipGroup.addView(allChip)
 
-        folders.forEach { folder ->
-            val isSelected = activeFilter is NoteFilter.ByFolder && activeFilter.folderId == folder.id
-            chipGroup.addView(
-                createFilterChip(
+            folders.forEach { folder ->
+                val filter = NoteFilter.ByFolder(folder.id)
+                val isSelected = activeFilter == filter
+                val folderChip = createFilterChip(
                     text = folder.name,
                     checked = isSelected,
                     showLock = folder.isPrivate
-                ) {
+                ) { chip ->
+                    chip.performHapticSafe(HapticFeedbackConstants.KEYBOARD_TAP)
                     if (viewModel.isFolderUnlocked(folder)) {
-                        viewModel.selectFilter(NoteFilter.ByFolder(folder.id))
+                        viewModel.selectFilter(filter)
                     } else {
-                        renderedFilterSignature = ""
-                        renderFilterChips(folders, activeFilter)
+                        syncChipCheckedStates(viewModel.uiState.value.activeFilter)
                         requestPrivateFolderUnlock(folder)
                     }
                 }
+                chipEntries.add(ChipEntry(filter, showLock = folder.isPrivate, chip = folderChip))
+                chipGroup.addView(folderChip)
+            }
+
+            lastChipFilter = activeFilter
+            applyChipStyles(activeFilter = activeFilter, animate = false)
+            return
+        }
+
+        if (lastChipFilter != activeFilter) {
+            val shouldAnimate = lastChipFilter != null
+            lastChipFilter = activeFilter
+            applyChipStyles(activeFilter = activeFilter, animate = shouldAnimate)
+        }
+    }
+
+    private fun syncChipCheckedStates(activeFilter: NoteFilter) {
+        chipEntries.forEach { entry ->
+            entry.chip.isChecked = (entry.filter == activeFilter)
+        }
+    }
+
+    private fun applyChipStyles(activeFilter: NoteFilter, animate: Boolean) {
+        val context = requireContext()
+        val selectedBg = ContextCompat.getColor(context, R.color.notivo_primary_container)
+        val unselectedBg = ContextCompat.getColor(context, R.color.notivo_surface_container)
+        val selectedFg = ContextCompat.getColor(context, R.color.notivo_on_primary_container)
+        val unselectedFg = ContextCompat.getColor(context, R.color.notivo_on_surface_variant)
+
+        chipEntries.forEach { entry ->
+            val isSelected = entry.filter == activeFilter
+            entry.chip.isChecked = isSelected
+            NotivoAnimations.animateChipStyle(
+                chip = entry.chip,
+                selected = isSelected,
+                targetBgColor = if (isSelected) selectedBg else unselectedBg,
+                targetTextColor = if (isSelected) selectedFg else unselectedFg,
+                animate = animate,
+                existingAnimator = entry.colorAnimator,
+                onAnimatorCreated = { entry.colorAnimator = it }
             )
+            if (isSelected) {
+                NotivoAnimations.scrollChipIntoCenter(binding.chipsScrollView, entry.chip)
+            }
         }
     }
 
@@ -274,27 +420,24 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         text: String,
         checked: Boolean,
         showLock: Boolean,
-        onClick: () -> Unit
+        onClick: (Chip) -> Unit
     ): Chip {
         return Chip(requireContext()).apply {
             id = View.generateViewId()
             this.text = text
             isCheckable = true
             isChecked = checked
-            applyNotivoPillStyle(checked = checked)
+            applyNotivoPillBaseStyle()
             if (showLock) {
                 setChipIconResource(R.drawable.ic_lock)
                 isChipIconVisible = true
                 chipIconSize = resources.displayMetrics.density * 14f
-                setChipIconTintResource(
-                    if (checked) R.color.notivo_on_primary_container else R.color.notivo_on_surface_variant
-                )
             }
-            setOnClickListener { onClick() }
+            setOnClickListener { onClick(this) }
         }
     }
 
-    private fun Chip.applyNotivoPillStyle(checked: Boolean) {
+    private fun Chip.applyNotivoPillBaseStyle() {
         val density = resources.displayMetrics.density
         chipStrokeWidth = 0f
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
@@ -304,15 +447,6 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         chipMinHeight = 38f * density
         chipStartPadding = 12f * density
         chipEndPadding = 12f * density
-        setChipBackgroundColorResource(
-            if (checked) R.color.notivo_primary_container else R.color.notivo_surface_container
-        )
-        setTextColor(
-            ContextCompat.getColor(
-                context,
-                if (checked) R.color.notivo_on_primary_container else R.color.notivo_on_surface_variant
-            )
-        )
         setEnsureMinTouchTargetSize(false)
     }
 
@@ -356,9 +490,9 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         }
     }
 
-    private fun handleNoteClicked(note: Note) {
+    private fun handleNoteClicked(note: Note, anchor: View? = null) {
         if (!note.isLocked) {
-            openEditor(noteId = note.id, authorized = false)
+            openEditor(noteId = note.id, authorized = false, revealAnchor = anchor)
             return
         }
 
@@ -433,7 +567,7 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         }
     }
 
-    private fun createNewNoteInActiveFolder() {
+    private fun createNewNoteInActiveFolder(revealAnchor: View? = null) {
         val state = viewModel.uiState.value
         val lockedFolder = state.lockedActiveFolder
         if (lockedFolder != null) {
@@ -443,17 +577,35 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         val folderId = (state.activeFilter as? NoteFilter.ByFolder)?.folderId ?: -1L
         val isPrivateUnlocked = folderId > 0L &&
             state.folders.any { it.id == folderId && it.isPrivate }
-        openEditor(noteId = 0L, folderId = folderId, authorized = isPrivateUnlocked)
+        openEditor(
+            noteId = 0L,
+            folderId = folderId,
+            authorized = isPrivateUnlocked,
+            revealAnchor = revealAnchor
+        )
     }
 
-    private fun openEditor(noteId: Long, folderId: Long = -1L, authorized: Boolean) {
+    private fun openEditor(
+        noteId: Long,
+        folderId: Long = -1L,
+        authorized: Boolean,
+        revealAnchor: View? = null
+    ) {
+        val hasRevealOrigin = revealAnchor != null &&
+            revealAnchor.isAttachedToWindow &&
+            revealAnchor.width > 0 &&
+            revealAnchor.height > 0
         navigateSafely(
-            R.id.noteEditorFragment,
-            Bundle().apply {
+            destinationId = R.id.noteEditorFragment,
+            args = Bundle().apply {
                 putLong("noteId", noteId)
                 putLong("folderId", folderId)
                 putBoolean("authorized", authorized)
-            }
+                if (hasRevealOrigin) {
+                    putRevealOrigin(revealAnchor)
+                }
+            },
+            useRevealTransition = hasRevealOrigin
         )
     }
 

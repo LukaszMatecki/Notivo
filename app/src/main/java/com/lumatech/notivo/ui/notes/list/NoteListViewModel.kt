@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -35,6 +36,7 @@ data class NoteListUiState(
     val notes: List<Note> = emptyList(),
     val folders: List<Folder> = emptyList(),
     val activeFilter: NoteFilter = NoteFilter.All,
+    val notesFilter: NoteFilter = NoteFilter.All,
     val isCurrentFolderLocked: Boolean = false,
     val lockedActiveFolder: Folder? = null,
     val searchQuery: String = "",
@@ -68,7 +70,9 @@ class NoteListViewModel(
     private val _events = Channel<NoteListEvent>(Channel.BUFFERED)
     val events: Flow<NoteListEvent> = _events.receiveAsFlow()
 
-    private val debouncedQueryFlow = searchQueryFlow.debounce(Constants.SEARCH_DEBOUNCE_MS)
+    private val debouncedQueryFlow = searchQueryFlow.debounce { query ->
+        if (query.isBlank()) 0L else Constants.SEARCH_DEBOUNCE_MS
+    }
 
     private val notesFlow = combine(
         debouncedQueryFlow,
@@ -81,7 +85,7 @@ class NoteListViewModel(
             query = params.query,
             filter = params.filter,
             sortOrder = params.prefs.sortOrder
-        )
+        ).map { notes -> params.filter to notes }
     }
 
     private val sessionInputsFlow = combine(
@@ -97,7 +101,7 @@ class NoteListViewModel(
         notesFlow,
         getFoldersUseCase(),
         sessionInputsFlow
-    ) { notes, folders, inputs ->
+    ) { (notesFilter, notes), folders, inputs ->
         val privateFoldersById = folders.filter { it.isPrivate }.associateBy { it.id }
         val activePrivateFolder = (inputs.filter as? NoteFilter.ByFolder)?.folderId?.let { id ->
             privateFoldersById[id]
@@ -124,6 +128,7 @@ class NoteListViewModel(
             notes = visibleNotes,
             folders = folders,
             activeFilter = inputs.filter,
+            notesFilter = notesFilter,
             isCurrentFolderLocked = isLockedFolderSelected,
             lockedActiveFolder = if (isLockedFolderSelected) activePrivateFolder else null,
             searchQuery = inputs.rawQuery,

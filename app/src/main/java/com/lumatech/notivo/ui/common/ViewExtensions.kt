@@ -24,6 +24,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.lumatech.notivo.NotivoApplication
 import com.lumatech.notivo.R
@@ -53,15 +54,52 @@ inline fun <T> Fragment.collectWithLifecycle(
     }
 }
 
+const val ARG_REVEAL_CENTER_X = "revealCenterX"
+const val ARG_REVEAL_CENTER_Y = "revealCenterY"
+const val ARG_REVEAL_START_RADIUS = "revealStartRadius"
+
+fun Bundle.putRevealOrigin(anchor: View?): Bundle = apply {
+    if (anchor != null && anchor.isAttachedToWindow && anchor.width > 0 && anchor.height > 0) {
+        val location = IntArray(2)
+        anchor.getLocationInWindow(location)
+        putInt(ARG_REVEAL_CENTER_X, location[0] + anchor.width / 2)
+        putInt(ARG_REVEAL_CENTER_Y, location[1] + anchor.height / 2)
+        putFloat(ARG_REVEAL_START_RADIUS, minOf(anchor.width, anchor.height) / 2f)
+    }
+}
+
 /**
  * Navigates only if the Fragment is currently attached and at a different destination,
  * preventing duplicate-tap IllegalArgumentException crashes in NavController.
  */
-fun Fragment.navigateSafely(@IdRes destinationId: Int, args: Bundle? = null) {
+fun Fragment.navigateSafely(
+    @IdRes destinationId: Int,
+    args: Bundle? = null,
+    useRevealTransition: Boolean = false
+) {
     if (!isAdded) return
     val navController = runCatching { findNavController() }.getOrNull() ?: return
     if (navController.currentDestination?.id != destinationId) {
-        runCatching { navController.navigate(destinationId, args) }
+        val options = if (requireContext().areAnimationsEnabled()) {
+            val builder = NavOptions.Builder()
+            if (useRevealTransition) {
+                builder
+                    .setEnterAnim(R.anim.notivo_reveal_enter_hold)
+                    .setExitAnim(R.anim.notivo_reveal_exit_bg)
+                    .setPopEnterAnim(R.anim.notivo_reveal_pop_enter_bg)
+                    .setPopExitAnim(R.anim.notivo_reveal_pop_exit)
+            } else {
+                builder
+                    .setEnterAnim(R.anim.notivo_enter)
+                    .setExitAnim(R.anim.notivo_exit)
+                    .setPopEnterAnim(R.anim.notivo_pop_enter)
+                    .setPopExitAnim(R.anim.notivo_pop_exit)
+            }
+            builder.build()
+        } else {
+            null
+        }
+        runCatching { navController.navigate(destinationId, args, options) }
     }
 }
 

@@ -23,7 +23,7 @@ import com.lumatech.notivo.util.NoteColorPalette
  */
 class NoteAdapter(
     private val compactHorizontal: Boolean = false,
-    private val onNoteClick: (Note) -> Unit,
+    private val onNoteClick: (Note, View) -> Unit,
     private val onNoteLongClick: (Note, View) -> Unit = { _, _ -> }
 ) : ListAdapter<Note, NoteAdapter.NoteViewHolder>(DiffCallback) {
 
@@ -69,6 +69,13 @@ class NoteAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(note: Note) {
+            binding.noteCardRoot.animate().cancel()
+            binding.noteCardRoot.alpha = 1f
+            binding.noteCardRoot.translationX = 0f
+            binding.noteCardRoot.translationY = 0f
+            binding.noteCardRoot.scaleX = 1f
+            binding.noteCardRoot.scaleY = 1f
+
             val context = binding.root.context
             val scale = fontSizeOption.scaleFactor
 
@@ -137,7 +144,7 @@ class NoteAdapter(
 
             binding.root.contentDescription = buildAccessibilitySummary(displayTitle, note, folder)
 
-            binding.noteCardRoot.setOnClickListener { onNoteClick(note) }
+            binding.noteCardRoot.setOnClickListener { v -> onNoteClick(note, v) }
             binding.noteCardRoot.setOnLongClickListener { v ->
                 onNoteLongClick(note, v)
                 true

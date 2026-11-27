@@ -16,6 +16,7 @@ import com.lumatech.notivo.domain.usecase.note.GetNoteByIdUseCase
 import com.lumatech.notivo.domain.usecase.note.SaveNoteUseCase
 import com.lumatech.notivo.domain.usecase.note.UnlockNoteUseCase
 import com.lumatech.notivo.domain.usecase.task.SaveTaskUseCase
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 data class NoteEditorUiState(
     val noteId: Long = 0L,
@@ -214,7 +216,9 @@ class NoteEditorViewModel(
                 _events.send(NoteEditorEvent.NoteLockPending)
                 return@launch
             }
-            persistCurrentNote(notifyUser = false)
+            withContext(NonCancellable) {
+                persistCurrentNote(notifyUser = false)
+            }
                 .onSuccess { _events.send(NoteEditorEvent.NoteLocked) }
                 .onFailure { _events.send(NoteEditorEvent.ShowError("Błąd szyfrowania notatki.")) }
         }
@@ -230,9 +234,12 @@ class NoteEditorViewModel(
             val state = _uiState.value
             // Persist current edits first, then decrypt storage representation
             val note = buildDomainNote(state).copy(isLocked = false)
-            saveNoteUseCase(note)
+            withContext(NonCancellable) {
+                saveNoteUseCase(note).mapCatching {
+                    unlockNoteUseCase(currentId).getOrThrow()
+                }
+            }
                 .onSuccess {
-                    unlockNoteUseCase(currentId)
                     _uiState.update { it.copy(isLocked = false, hasChanges = false) }
                     _events.send(NoteEditorEvent.NoteUnlocked)
                 }
@@ -249,7 +256,9 @@ class NoteEditorViewModel(
                 _events.send(NoteEditorEvent.ShowError("Wpisz tytuł lub treść przed zapisaniem."))
                 return@launch
             }
-            persistCurrentNote(notifyUser = true)
+            withContext(NonCancellable) {
+                persistCurrentNote(notifyUser = true)
+            }
         }
     }
 
@@ -261,7 +270,9 @@ class NoteEditorViewModel(
 
         _uiState.update { it.copy(hasChanges = false) }
         viewModelScope.launch {
-            persistCurrentNote(notifyUser = false)
+            withContext(NonCancellable) {
+                persistCurrentNote(notifyUser = false)
+            }
         }
     }
 
@@ -321,7 +332,9 @@ class NoteEditorViewModel(
         wasDeletedExplicitly = true
         viewModelScope.launch {
             if (currentId > 0L) {
-                deleteNoteUseCase.softDelete(currentId)
+                withContext(NonCancellable) {
+                    deleteNoteUseCase.softDelete(currentId)
+                }
             }
             _events.send(NoteEditorEvent.NoteDeletedAndClose)
         }

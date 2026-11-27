@@ -9,7 +9,6 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.setFragmentResultListener
 import androidx.fragment.app.viewModels
-import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -21,11 +20,14 @@ import com.lumatech.notivo.domain.model.Task
 import com.lumatech.notivo.domain.model.TaskPriority
 import com.lumatech.notivo.ui.common.BindingFragment
 import com.lumatech.notivo.ui.common.ExpandableFabView
+import com.lumatech.notivo.ui.common.NotivoAnimations
 import com.lumatech.notivo.ui.common.NotivoOptionSheet
 import com.lumatech.notivo.ui.common.NotivoSnackbarHelper
 import com.lumatech.notivo.ui.common.NotivoViewModelFactory
+import com.lumatech.notivo.ui.common.PullToRevealSearchHelper
 import com.lumatech.notivo.ui.common.areAnimationsEnabled
 import com.lumatech.notivo.ui.common.collectWithLifecycle
+import com.lumatech.notivo.ui.common.navigateSafely
 import com.lumatech.notivo.ui.common.performHapticSafe
 import com.lumatech.notivo.ui.common.serviceLocator
 import com.lumatech.notivo.util.DateUtils
@@ -44,6 +46,10 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
     private lateinit var taskAdapter: TaskAdapter
     private var currentTab: TaskViewTab = TaskViewTab.ACTIVE
     private var hasRenderedInitialTab: Boolean = false
+    private var lastCommittedTab: TaskViewTab? = null
+    private var tabAnimGeneration: Int = 0
+    private var searchHelper: PullToRevealSearchHelper? = null
+    private var defaultItemAnimator: RecyclerView.ItemAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,6 +83,9 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        lastCommittedTab = null
+        tabAnimGeneration = 0
+
         setupTabSwitcher()
         setupRecyclerView()
         setupSearchAndButtons()
@@ -85,13 +94,22 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
     }
 
     override fun onDestroyView() {
+        searchHelper?.detach()
+        searchHelper = null
+        defaultItemAnimator = null
         hasRenderedInitialTab = false
         super.onDestroyView()
     }
 
     private fun setupTabSwitcher() {
-        binding.tabTasksActive.setOnClickListener { viewModel.onTabSelected(TaskViewTab.ACTIVE) }
-        binding.tabTasksArchived.setOnClickListener { viewModel.onTabSelected(TaskViewTab.ARCHIVED) }
+        binding.tabTasksActive.setOnClickListener {
+            it.performHapticSafe(HapticFeedbackConstants.KEYBOARD_TAP)
+            viewModel.onTabSelected(TaskViewTab.ACTIVE)
+        }
+        binding.tabTasksArchived.setOnClickListener {
+            it.performHapticSafe(HapticFeedbackConstants.KEYBOARD_TAP)
+            viewModel.onTabSelected(TaskViewTab.ARCHIVED)
+        }
         binding.taskTabInnerContainer.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             positionTabIndicator(currentTab, animate = false)
         }
@@ -109,6 +127,7 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
             onTaskLongClick = { task, _ -> showTaskOptionsSheet(task) }
         )
 
+        defaultItemAnimator = binding.rvTasks.itemAnimator
         binding.rvTasks.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = taskAdapter
@@ -148,22 +167,28 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
 
     private fun setupSearchAndButtons() {
         binding.btnTasksSettings.setOnClickListener {
-            findNavController().navigate(R.id.settingsFragment)
+            navigateSafely(R.id.settingsFragment)
         }
+
+        searchHelper = PullToRevealSearchHelper(
+            searchContainer = binding.taskSearchBarContainer,
+            searchInput = binding.etSearchTasks,
+            clearButton = binding.btnClearTaskSearch,
+            recyclerView = binding.rvTasks,
+            emptyView = binding.emptyTasksContainer,
+            rootContainer = binding.tasksRootContent,
+            aboveAnchorView = binding.cardTaskTabSwitcher
+        )
 
         binding.etSearchTasks.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val text = s?.toString().orEmpty()
-                binding.btnClearTaskSearch.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+                searchHelper?.onTextChanged(text)
                 viewModel.onSearchQueryChanged(text)
             }
         })
-
-        binding.btnClearTaskSearch.setOnClickListener {
-            binding.etSearchTasks.setText("")
-        }
 
         binding.btnEmptyAddTask.setOnClickListener { openNewTaskSheet() }
     }
@@ -183,9 +208,50 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
     private fun observeViewModel() {
         collectWithLifecycle(viewModel.uiState) { state ->
             updateTabSwitcherUi(state.selectedTab)
+            searchHelper?.syncWithQuery(state.searchQuery.isNotBlank())
             taskAdapter.updateFontSize(state.fontSizeOption)
-            taskAdapter.submitList(state.items)
+
+            val tabChanged = lastCommittedTab != null && lastCommittedTab != state.selectedTab
+            val direction = when {
+                !tabChanged -> 0
+                state.selectedTab == TaskViewTab.ARCHIVED -> 1
+                else -> -1
+            }
+            lastCommittedTab = state.selectedTab
+
             renderEmptyState(state)
+
+            if (tabChanged && state.items.isNotEmpty()) {
+                val generation = ++tabAnimGeneration
+                binding.rvTasks.itemAnimator = null
+                taskAdapter.submitList(state.items) {
+                    if (!isAdded || view == null || generation != tabAnimGeneration) {
+                        return@submitList
+                    }
+                    binding.rvTasks.scrollToPosition(0)
+                    NotivoAnimations.animateRecyclerCascade(binding.rvTasks, direction) { child ->
+                        taskTargetAlpha(child)
+                    }
+                    binding.rvTasks.post {
+                        if (isAdded && view != null && generation == tabAnimGeneration) {
+                            binding.rvTasks.itemAnimator = defaultItemAnimator
+                        }
+                    }
+                }
+            } else {
+                val generation = ++tabAnimGeneration
+                if (binding.rvTasks.itemAnimator == null) {
+                    binding.rvTasks.itemAnimator = defaultItemAnimator
+                }
+                taskAdapter.submitList(state.items) {
+                    if (!isAdded || view == null || generation != tabAnimGeneration) {
+                        return@submitList
+                    }
+                    NotivoAnimations.resetRecyclerChildren(binding.rvTasks) { child ->
+                        taskTargetAlpha(child)
+                    }
+                }
+            }
         }
 
         collectWithLifecycle(viewModel.events) { event ->
@@ -225,6 +291,12 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
                 }
             }
         }
+    }
+
+    private fun taskTargetAlpha(child: View): Float {
+        val pos = binding.rvTasks.getChildAdapterPosition(child)
+        val item = taskAdapter.currentList.getOrNull(pos) as? TaskListItem.TaskRow
+        return if (item?.task?.isCompleted == true) 0.62f else 1f
     }
 
     private fun updateTabSwitcherUi(selectedTab: TaskViewTab) {

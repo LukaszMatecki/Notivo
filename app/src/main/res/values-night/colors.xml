@@ -11,7 +11,7 @@
     <color name="notivo_surface_container_high">#2C2A32</color>
     <color name="notivo_on_surface">#EFEBF2</color>
     <color name="notivo_on_surface_variant">#BDB7C6</color>
-    <color name="notivo_outline">#4D4A56</color>
+    <color name="notivo_outline">#36333F</color>
     <color name="notivo_error">#F2B8B5</color>
 
     <color name="notivo_snackbar_bg">#2E2D35</color>
@@ -20,6 +20,17 @@
 
     <color name="notivo_scrim">#99000000</color>
 
+    <!-- Hero gradient (dark) -->
+    <color name="notivo_hero_start">#3B2000</color>
+    <color name="notivo_hero_mid">#4A2E00</color>
+    <color name="notivo_hero_end">#5C3900</color>
+    <color name="notivo_hero_on">#FFE0B2</color>
+    <color name="notivo_hero_on_secondary">#A07040</color>
+
+    <!-- Stat box -->
+    <color name="notivo_stat_box_bg">#1A191E</color>
+
+    <!-- Priority -->
     <color name="priority_high">#FF6E66</color>
     <color name="priority_medium">#FFB74D</color>
     <color name="priority_low">#5AD47A</color>

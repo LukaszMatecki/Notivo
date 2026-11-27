@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="135"
+        android:startColor="@color/notivo_hero_start"
+        android:centerColor="@color/notivo_hero_mid"
+        android:endColor="@color/notivo_hero_end"
+        android:type="linear" />
+    <corners android:radius="24dp" />
+</shape>

@@ -7,7 +7,6 @@
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
 
-    <!-- Top Action Bar -->
     <LinearLayout
         android:id="@+id/editorTopBar"
         android:layout_width="0dp"
@@ -60,14 +59,18 @@
             app:srcCompat="@drawable/ic_redo"
             app:tint="?attr/colorOnSurface" />
 
+        <!-- Save jako wypełniony pill button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveNote"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.Notivo.PrimaryPillButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="18dp"
             android:text="@string/action_save"
-            android:textColor="@color/notivo_primary_dark"
-            android:textSize="15sp" />
+            android:textSize="14sp" />
     </LinearLayout>
 
     <ScrollView
@@ -84,8 +87,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="8dp"
+            android:paddingHorizontal="22dp"
+            android:paddingTop="6dp"
             android:paddingBottom="24dp">
 
             <LinearLayout
@@ -128,8 +131,8 @@
                 android:importantForAutofill="no"
                 android:inputType="textCapSentences|textMultiLine"
                 android:textAppearance="?attr/textAppearanceNotivoTitleLarge"
-                android:textSize="22sp"
-                android:textColorHint="?attr/colorOnSurfaceVariant" />
+                android:textColorHint="?attr/colorOnSurfaceVariant"
+                android:textSize="22sp" />
 
             <LinearLayout
                 android:id="@+id/editorImagesContainer"
@@ -149,7 +152,7 @@
                 android:hint="@string/editor_content_hint"
                 android:importantForAutofill="no"
                 android:inputType="textCapSentences|textMultiLine"
-                android:lineSpacingExtra="5dp"
+                android:lineSpacingExtra="6dp"
                 android:minHeight="320dp"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:textColorHint="?attr/colorOnSurfaceVariant" />
@@ -157,7 +160,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Floating Pill Bottom Toolbar with Centered Circular Ripples -->
+    <!-- Floating Pill Bottom Toolbar -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/editorBottomToolbar"
         android:layout_width="0dp"
@@ -165,7 +168,7 @@
         android:layout_marginHorizontal="16dp"
         android:layout_marginBottom="12dp"
         app:cardBackgroundColor="?attr/colorSurfaceContainer"
-        app:cardCornerRadius="28dp"
+        app:cardCornerRadius="30dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -179,100 +182,23 @@
             android:orientation="horizontal"
             android:paddingHorizontal="8dp">
 
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <ImageButton
-                    android:id="@+id/btnActionColor"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/bg_toolbar_ripple"
-                    android:contentDescription="@string/editor_action_color"
-                    app:srcCompat="@drawable/ic_palette"
-                    app:tint="?attr/colorOnSurface" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <ImageButton android:id="@+id/btnActionColor" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:background="@drawable/bg_toolbar_ripple" android:contentDescription="@string/editor_action_color" app:srcCompat="@drawable/ic_palette" app:tint="?attr/colorOnSurface" />
             </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <ImageButton
-                    android:id="@+id/btnActionLock"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/bg_toolbar_ripple"
-                    android:contentDescription="@string/editor_action_lock"
-                    app:srcCompat="@drawable/ic_lock_open"
-                    app:tint="?attr/colorOnSurface" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <ImageButton android:id="@+id/btnActionLock" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:background="@drawable/bg_toolbar_ripple" android:contentDescription="@string/editor_action_lock" app:srcCompat="@drawable/ic_lock_open" app:tint="?attr/colorOnSurface" />
             </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <ImageButton
-                    android:id="@+id/btnActionImage"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/bg_toolbar_ripple"
-                    android:contentDescription="@string/editor_action_image"
-                    app:srcCompat="@drawable/ic_image"
-                    app:tint="?attr/colorOnSurface" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <ImageButton android:id="@+id/btnActionImage" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:background="@drawable/bg_toolbar_ripple" android:contentDescription="@string/editor_action_image" app:srcCompat="@drawable/ic_image" app:tint="?attr/colorOnSurface" />
             </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <ImageButton
-                    android:id="@+id/btnActionPin"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/bg_toolbar_ripple"
-                    android:contentDescription="@string/editor_action_pin"
-                    app:srcCompat="@drawable/ic_pin"
-                    app:tint="?attr/colorOnSurface" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <ImageButton android:id="@+id/btnActionPin" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:background="@drawable/bg_toolbar_ripple" android:contentDescription="@string/editor_action_pin" app:srcCompat="@drawable/ic_pin" app:tint="?attr/colorOnSurface" />
             </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <ImageButton
-                    android:id="@+id/btnActionChecklist"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/bg_toolbar_ripple"
-                    android:contentDescription="@string/editor_action_checklist"
-                    app:srcCompat="@drawable/ic_bullet_list"
-                    app:tint="?attr/colorOnSurface" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <ImageButton android:id="@+id/btnActionChecklist" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:background="@drawable/bg_toolbar_ripple" android:contentDescription="@string/editor_action_checklist" app:srcCompat="@drawable/ic_bullet_list" app:tint="?attr/colorOnSurface" />
             </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-                <ImageButton
-                    android:id="@+id/btnActionMore"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center"
-                    android:background="@drawable/bg_toolbar_ripple"
-                    android:contentDescription="@string/editor_action_more"
-                    app:srcCompat="@drawable/ic_more_vert"
-                    app:tint="?attr/colorOnSurface" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <ImageButton android:id="@+id/btnActionMore" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:background="@drawable/bg_toolbar_ripple" android:contentDescription="@string/editor_action_more" app:srcCompat="@drawable/ic_more_vert" app:tint="?attr/colorOnSurface" />
             </FrameLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

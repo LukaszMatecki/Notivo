@@ -1,5 +1,6 @@
 package com.lumatech.notivo.ui.notes.editor
 
+import android.animation.Animator
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
@@ -22,8 +23,12 @@ import com.lumatech.notivo.R
 import com.lumatech.notivo.databinding.FragmentNoteEditorBinding
 import com.lumatech.notivo.databinding.ItemEditorImageBinding
 import com.lumatech.notivo.ui.MainActivity
+import com.lumatech.notivo.ui.common.ARG_REVEAL_CENTER_X
+import com.lumatech.notivo.ui.common.ARG_REVEAL_CENTER_Y
+import com.lumatech.notivo.ui.common.ARG_REVEAL_START_RADIUS
 import com.lumatech.notivo.ui.common.BindingFragment
 import com.lumatech.notivo.ui.common.NoteImageStorage
+import com.lumatech.notivo.ui.common.NotivoAnimations
 import com.lumatech.notivo.ui.common.NotivoConfirmDialog
 import com.lumatech.notivo.ui.common.NotivoOptionSheet
 import com.lumatech.notivo.ui.common.NotivoSnackbarHelper
@@ -56,6 +61,7 @@ class NoteEditorFragment : BindingFragment<FragmentNoteEditorBinding>(
     private var hasInitializedFields = false
     private var pendingNewlinePos: Int? = null
     private var renderedImagePaths: List<String> = emptyList()
+    private var revealAnimator: Animator? = null
 
     private class BulletHangSpan(first: Int, rest: Int) : LeadingMarginSpan.Standard(first, rest)
 
@@ -154,6 +160,38 @@ class NoteEditorFragment : BindingFragment<FragmentNoteEditorBinding>(
         setupToolbarActions()
         setupBackHandling()
         observeViewModel()
+        startOriginRevealIfNeeded(savedInstanceState)
+    }
+
+    private fun startOriginRevealIfNeeded(savedInstanceState: Bundle?) {
+        if (savedInstanceState != null) return
+        val args = arguments ?: return
+        if (!args.containsKey(ARG_REVEAL_CENTER_X) || !args.containsKey(ARG_REVEAL_CENTER_Y)) return
+
+        val centerX = args.getInt(ARG_REVEAL_CENTER_X)
+        val centerY = args.getInt(ARG_REVEAL_CENTER_Y)
+        val startRadius = args.getFloat(ARG_REVEAL_START_RADIUS, 0f)
+        args.remove(ARG_REVEAL_CENTER_X)
+        args.remove(ARG_REVEAL_CENTER_Y)
+        args.remove(ARG_REVEAL_START_RADIUS)
+
+        NotivoAnimations.playOriginCircularReveal(
+            rootView = binding.editorRoot,
+            contentViews = listOf(
+                binding.editorTopBar,
+                binding.editorScrollView,
+                binding.editorBottomToolbar
+            ),
+            revealCenterX = centerX,
+            revealCenterY = centerY,
+            startRadius = startRadius
+        ) { animator ->
+            if (isAdded && view != null) {
+                revealAnimator = animator
+            } else {
+                animator.cancel()
+            }
+        }
     }
 
     override fun onResume() {
@@ -179,6 +217,12 @@ class NoteEditorFragment : BindingFragment<FragmentNoteEditorBinding>(
     }
 
     override fun onDestroyView() {
+        revealAnimator?.cancel()
+        revealAnimator = null
+        binding.editorRoot.animate().cancel()
+        binding.editorTopBar.animate().cancel()
+        binding.editorScrollView.animate().cancel()
+        binding.editorBottomToolbar.animate().cancel()
         renderedImagePaths = emptyList()
         (activity as? MainActivity)?.setSystemBarSurfaceColor(null)
         super.onDestroyView()

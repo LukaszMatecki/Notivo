@@ -15,29 +15,30 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="18dp"
-            android:paddingTop="16dp">
+            android:orientation="vertical">
 
-            <!-- Greeting Header -->
-            <LinearLayout
+            <!-- Hero Banner -->
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="16dp">
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:background="@drawable/bg_hero_gradient"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="22dp"
+                    android:paddingVertical="22dp">
 
                     <TextView
                         android:id="@+id/tvDashboardGreeting"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nav_dashboard"
-                        android:textAppearance="?attr/textAppearanceNotivoDisplay" />
+                        android:textAppearance="?attr/textAppearanceNotivoDisplay"
+                        android:textColor="@color/notivo_hero_on" />
 
                     <TextView
                         android:id="@+id/tvDashboardSubtitle"
@@ -45,46 +46,14 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:textAppearance="?attr/textAppearanceNotivoSubtitleLight"
-                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textColor="@color/notivo_hero_on_secondary"
                         tools:text="Masz 3 aktywne zadania na liście" />
-                </LinearLayout>
 
-                <ImageButton
-                    android:id="@+id/btnDashboardSettings"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_toolbar_ripple"
-                    android:contentDescription="@string/action_settings"
-                    app:srcCompat="@drawable/ic_settings"
-                    app:tint="?attr/colorOnSurface" />
-            </LinearLayout>
-
-            <!-- Summary Card -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainer"
-                app:cardCornerRadius="22dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/dashboard_summary_title"
-                        android:textAppearance="?attr/textAppearanceNotivoSectionHeader" />
-
+                    <!-- Stat boxes -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="18dp"
                         android:baselineAligned="false"
                         android:orientation="horizontal">
 
@@ -94,16 +63,17 @@
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="6dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_summary_stat"
+                            android:background="@drawable/bg_stat_box"
                             android:gravity="center"
                             android:orientation="vertical"
-                            android:paddingVertical="12dp">
+                            android:paddingVertical="14dp">
 
                             <TextView
                                 android:id="@+id/tvStatNotesCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceNotivoStatNumber"
+                                android:textColor="?attr/colorPrimary"
                                 tools:text="12" />
 
                             <TextView
@@ -121,16 +91,17 @@
                             android:layout_height="wrap_content"
                             android:layout_marginHorizontal="6dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_summary_stat"
+                            android:background="@drawable/bg_stat_box"
                             android:gravity="center"
                             android:orientation="vertical"
-                            android:paddingVertical="12dp">
+                            android:paddingVertical="14dp">
 
                             <TextView
                                 android:id="@+id/tvStatTasksCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceNotivoStatNumber"
+                                android:textColor="?attr/colorPrimary"
                                 tools:text="3" />
 
                             <TextView
@@ -148,10 +119,10 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_summary_stat"
+                            android:background="@drawable/bg_stat_box"
                             android:gravity="center"
                             android:orientation="vertical"
-                            android:paddingVertical="12dp">
+                            android:paddingVertical="14dp">
 
                             <TextView
                                 android:id="@+id/tvStatLockedCount"
@@ -172,15 +143,28 @@
 
                     </LinearLayout>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Upcoming Tasks Section -->
+                <!-- Settings button overlay -->
+                <ImageButton
+                    android:id="@+id/btnDashboardSettings"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="10dp"
+                    android:background="@drawable/bg_toolbar_ripple"
+                    android:contentDescription="@string/action_settings"
+                    app:srcCompat="@drawable/ic_settings"
+                    app:tint="@color/notivo_hero_on" />
+            </FrameLayout>
+
+            <!-- Upcoming Tasks -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="24dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingHorizontal="18dp">
 
                 <TextView
                     android:layout_width="0dp"
@@ -203,25 +187,28 @@
                 android:id="@+id/dashboardUpcomingTasksList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp" />
 
             <TextView
                 android:id="@+id/tvDashboardNoTasks"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="18dp"
                 android:layout_marginTop="6dp"
                 android:text="@string/dashboard_no_upcoming_tasks"
                 android:textAppearance="?attr/textAppearanceNotivoSubtitleLight"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:visibility="gone" />
 
-            <!-- Recent Notes Section -->
+            <!-- Recent Notes -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="24dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingHorizontal="18dp">
 
                 <TextView
                     android:layout_width="0dp"
@@ -247,12 +234,14 @@
                 android:layout_marginTop="4dp"
                 android:clipToPadding="false"
                 android:nestedScrollingEnabled="false"
-                android:overScrollMode="never" />
+                android:overScrollMode="never"
+                android:paddingHorizontal="12dp" />
 
             <TextView
                 android:id="@+id/tvDashboardNoNotes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="18dp"
                 android:layout_marginTop="6dp"
                 android:text="@string/dashboard_no_recent_notes"
                 android:textAppearance="?attr/textAppearanceNotivoSubtitleLight"

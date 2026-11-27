@@ -25,7 +25,8 @@ class ExpandableFabView @JvmOverloads constructor(
     data class FabAction(
         @param:StringRes val labelRes: Int,
         @param:DrawableRes val iconRes: Int,
-        val onClick: () -> Unit
+        val onClickWithAnchor: ((View) -> Unit)? = null,
+        val onClick: () -> Unit = {}
     )
 
     private val binding: ViewExpandableFabBinding =
@@ -44,7 +45,8 @@ class ExpandableFabView @JvmOverloads constructor(
         binding.fabPrimary.setOnClickListener {
             if (actions.size <= 1) {
                 it.performHapticSafe(HapticFeedbackConstants.CONTEXT_CLICK)
-                actions.firstOrNull()?.onClick?.invoke()
+                val single = actions.firstOrNull()
+                single?.onClickWithAnchor?.invoke(it) ?: single?.onClick?.invoke()
             } else {
                 toggle()
             }
@@ -73,8 +75,8 @@ class ExpandableFabView @JvmOverloads constructor(
 
             val clickHandler = OnClickListener { v ->
                 v.performHapticSafe(HapticFeedbackConstants.CONTEXT_CLICK)
+                action.onClickWithAnchor?.invoke(rowBinding.miniFabButton) ?: action.onClick()
                 collapse()
-                action.onClick()
             }
             rowBinding.miniFabButton.setOnClickListener(clickHandler)
             rowBinding.miniFabLabelCard.setOnClickListener(clickHandler)

@@ -7,6 +7,7 @@
     android:background="?attr/colorSurface">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/tasksRootContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
@@ -15,7 +16,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="20dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="20dp"
             android:text="@string/tasks_title"
             android:textAppearance="?attr/textAppearanceNotivoDisplay"
             app:layout_constraintEnd_toStartOf="@id/btnTasksSettings"
@@ -24,8 +25,8 @@
 
         <ImageButton
             android:id="@+id/btnTasksSettings"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:layout_marginEnd="12dp"
             android:background="@drawable/bg_toolbar_ripple"
             android:contentDescription="@string/action_settings"
@@ -38,16 +39,18 @@
         <LinearLayout
             android:id="@+id/taskSearchBarContainer"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="50dp"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="14dp"
-            android:background="@drawable/bg_search_bar"
+            android:background="@drawable/bg_search_bar_modern"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="16dp"
+            android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvTasksTitle">
+            app:layout_constraintTop_toBottomOf="@id/tvTasksTitle"
+            tools:visibility="visible">
 
             <ImageView
                 android:layout_width="20dp"
@@ -83,20 +86,20 @@
                 app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
-        <!-- Full-bleed Segmented Pill Switcher: Aktywne | Archiwum -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardTaskTabSwitcher"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="40dp"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
-            app:cardCornerRadius="19dp"
+            app:cardCornerRadius="20dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/taskSearchBarContainer">
+            app:layout_constraintTop_toBottomOf="@id/taskSearchBarContainer"
+            app:layout_goneMarginTop="14dp">
 
             <FrameLayout
                 android:id="@+id/taskTabInnerContainer"
@@ -160,20 +163,21 @@
             android:id="@+id/emptyTasksContainer"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center"
+            android:layout_marginTop="@dimen/empty_state_top_margin"
+            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="32dp"
+            android:paddingHorizontal="32dp"
+            android:paddingVertical="16dp"
             android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/cardTaskTabSwitcher"
+            app:layout_constraintTop_toTopOf="parent"
             tools:visibility="visible">
 
             <ImageView
                 android:layout_width="72dp"
                 android:layout_height="72dp"
-                android:alpha="0.55"
+                android:alpha="0.45"
                 android:contentDescription="@null"
                 app:srcCompat="@drawable/ic_tasks"
                 app:tint="?attr/colorPrimary" />
@@ -201,8 +205,8 @@
                 style="@style/Widget.Notivo.PrimaryPillButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:paddingHorizontal="24dp"
+                android:layout_marginTop="20dp"
+                android:paddingHorizontal="28dp"
                 android:text="@string/tasks_empty_cta" />
         </LinearLayout>
 

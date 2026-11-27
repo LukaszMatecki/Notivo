@@ -23,6 +23,7 @@ import com.lumatech.notivo.ui.common.collectWithLifecycle
 import com.lumatech.notivo.ui.common.colorRes
 import com.lumatech.notivo.ui.common.navigateSafely
 import com.lumatech.notivo.ui.common.performConfirmHaptic
+import com.lumatech.notivo.ui.common.putRevealOrigin
 import com.lumatech.notivo.ui.common.serviceLocator
 import com.lumatech.notivo.ui.notes.list.NoteAdapter
 import com.lumatech.notivo.ui.security.AuthGateHelper
@@ -79,7 +80,7 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
     private fun setupRecentNotesRecycler() {
         recentNotesAdapter = NoteAdapter(
             compactHorizontal = false,
-            onNoteClick = { note -> handleRecentNoteClick(note) }
+            onNoteClick = { note, card -> handleRecentNoteClick(note, card) }
         )
         val spanCount = resources.getInteger(R.integer.notes_grid_span_count)
         binding.rvRecentNotes.apply {
@@ -123,7 +124,9 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
                 ExpandableFabView.FabAction(
                     labelRes = R.string.fab_new_note,
                     iconRes = R.drawable.ic_note_add,
-                    onClick = { openEditor(noteId = 0L, authorized = false) }
+                    onClickWithAnchor = { anchor ->
+                        openEditor(noteId = 0L, authorized = false, revealAnchor = anchor)
+                    }
                 ),
                 ExpandableFabView.FabAction(
                     labelRes = R.string.fab_new_task,
@@ -158,7 +161,11 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
                 note.folderId == null || note.folderId !in privateFolderIds
             }
             recentNotesAdapter.updateMetadata(summary.folders, state.fontSizeOption)
-            recentNotesAdapter.submitList(publicRecentNotes)
+            recentNotesAdapter.submitList(publicRecentNotes) {
+                if (!isAdded || view == null) return@submitList
+                (binding.rvRecentNotes.layoutManager as? StaggeredGridLayoutManager)
+                    ?.invalidateSpanAssignments()
+            }
 
             val hasRecentNotes = publicRecentNotes.isNotEmpty()
             binding.rvRecentNotes.visibility = if (hasRecentNotes) View.VISIBLE else View.GONE
@@ -187,7 +194,7 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
                 rowBinding.tvTaskMeta.visibility = View.VISIBLE
                 rowBinding.tvTaskMeta.text = DateUtils.formatTaskDueDate(due)
             }
-            rowBinding.viewPriorityDot.backgroundTintList = ColorStateList.valueOf(
+            rowBinding.viewPriorityStripe.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(requireContext(), task.priority.colorRes())
             )
             rowBinding.cbTaskDone.setOnCheckedChangeListener { buttonView, _ ->
@@ -201,9 +208,9 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
         }
     }
 
-    private fun handleRecentNoteClick(note: Note) {
+    private fun handleRecentNoteClick(note: Note, anchor: View? = null) {
         if (!note.isLocked) {
-            openEditor(note.id, authorized = false)
+            openEditor(note.id, authorized = false, revealAnchor = anchor)
             return
         }
 
@@ -216,14 +223,22 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
         )
     }
 
-    private fun openEditor(noteId: Long, authorized: Boolean) {
+    private fun openEditor(noteId: Long, authorized: Boolean, revealAnchor: View? = null) {
+        val hasRevealOrigin = revealAnchor != null &&
+            revealAnchor.isAttachedToWindow &&
+            revealAnchor.width > 0 &&
+            revealAnchor.height > 0
         navigateSafely(
-            R.id.noteEditorFragment,
-            Bundle().apply {
+            destinationId = R.id.noteEditorFragment,
+            args = Bundle().apply {
                 putLong("noteId", noteId)
                 putLong("folderId", -1L)
                 putBoolean("authorized", authorized)
-            }
+                if (hasRevealOrigin) {
+                    putRevealOrigin(revealAnchor)
+                }
+            },
+            useRevealTransition = hasRevealOrigin
         )
     }
 

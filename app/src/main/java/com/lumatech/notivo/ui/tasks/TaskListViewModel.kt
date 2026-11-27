@@ -74,7 +74,7 @@ class TaskListViewModel(
     private var cachedTasksById: Map<Long, Task> = emptyMap()
 
     private val tasksFlow = searchQueryFlow
-        .debounce(Constants.SEARCH_DEBOUNCE_MS)
+        .debounce { query -> if (query.isBlank()) 0L else Constants.SEARCH_DEBOUNCE_MS }
         .flatMapLatest { query -> getTasksUseCase(query) }
 
     val uiState: StateFlow<TaskListUiState> = combine(

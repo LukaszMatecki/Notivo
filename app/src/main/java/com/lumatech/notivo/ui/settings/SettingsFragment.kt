@@ -21,6 +21,7 @@ import com.lumatech.notivo.ui.common.NotivoOptionSheet
 import com.lumatech.notivo.ui.common.NotivoSnackbarHelper
 import com.lumatech.notivo.ui.common.NotivoViewModelFactory
 import com.lumatech.notivo.ui.common.collectWithLifecycle
+import com.lumatech.notivo.ui.common.navigateSafely
 import com.lumatech.notivo.ui.common.serviceLocator
 import com.lumatech.notivo.ui.security.AuthGateHelper
 
@@ -153,7 +154,7 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
         }
 
         binding.rowTrash.setOnClickListener {
-            findNavController().navigate(R.id.trashFragment)
+            navigateSafely(R.id.trashFragment)
         }
 
         binding.rowPrivacyPolicy.setOnClickListener {

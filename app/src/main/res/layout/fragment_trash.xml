@@ -58,20 +58,21 @@
         android:id="@+id/emptyTrashContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center"
+        android:layout_marginTop="@dimen/empty_state_top_margin"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="32dp"
+        android:paddingHorizontal="32dp"
+        android:paddingVertical="16dp"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/trashToolbar"
+        app:layout_constraintTop_toTopOf="parent"
         tools:visibility="visible">
 
         <ImageView
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:alpha="0.5"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:alpha="0.45"
             android:contentDescription="@null"
             app:srcCompat="@drawable/ic_delete"
             app:tint="?attr/colorOnSurfaceVariant" />
@@ -79,7 +80,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="16dp"
             android:text="@string/trash_empty_title"
             android:textAppearance="?attr/textAppearanceNotivoTitleMedium" />
 

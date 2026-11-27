@@ -1,3 +1,4 @@
 <resources>
     <dimen name="fab_margin">16dp</dimen>
+    <dimen name="empty_state_top_margin">216dp</dimen>
 </resources>
