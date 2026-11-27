@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:interpolator="@interpolator/notivo_emphasized_decelerate">
+    android:interpolator="@android:interpolator/decelerate_quint">
     <scale
         android:duration="380"
         android:fromXScale="1.0"
