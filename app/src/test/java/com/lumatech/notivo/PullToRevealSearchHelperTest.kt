@@ -2,11 +2,13 @@ package com.lumatech.notivo
 
 import android.content.Context
 import android.os.Bundle
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageButton
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -24,7 +26,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -202,5 +206,136 @@ class PullToRevealSearchHelperTest {
         assertTrue(bundle.containsKey(ARG_REVEAL_CENTER_X))
         assertTrue(bundle.containsKey(ARG_REVEAL_CENTER_Y))
         assertEquals(60f, bundle.getFloat(ARG_REVEAL_START_RADIUS), 0.01f)
+    }
+
+    @Test
+    fun `search bar animates both expand and collapse without layout margin jump`() {
+        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        val root = LayoutInflater.from(context)
+            .inflate(R.layout.fragment_note_list, null, false)
+        val searchContainer = root.findViewById<View>(R.id.searchBarContainer)
+        val searchInput = root.findViewById<EditText>(R.id.etSearchNotes)
+        val clearButton = root.findViewById<ImageButton>(R.id.btnClearSearch)
+        val recyclerView = root.findViewById<RecyclerView>(R.id.rvNotes)
+        val emptyView = root.findViewById<View>(R.id.emptyNotesContainer)
+        val notesRoot = root.findViewById<ConstraintLayout>(R.id.notesRootContent)
+        val chipsScroll = root.findViewById<View>(R.id.chipsScrollView)
+
+        val chipsLp = chipsScroll.layoutParams as ConstraintLayout.LayoutParams
+        assertEquals(chipsLp.topMargin, chipsLp.goneTopMargin)
+
+        recyclerView.layoutManager = LinearLayoutManager(context)
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, 1080, 1920)
+
+        val helper = PullToRevealSearchHelper(
+            searchContainer = searchContainer,
+            searchInput = searchInput,
+            clearButton = clearButton,
+            recyclerView = recyclerView,
+            emptyView = emptyView,
+            rootContainer = notesRoot,
+            aboveAnchorView = chipsScroll
+        )
+
+        val density = context.resources.displayMetrics.density
+        val touchSlop = android.view.ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+        val downTime = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 500f, 500f, 0)
+        val halfPullY = 500f + touchSlop + 28f * density
+        val halfPull = MotionEvent.obtain(downTime, downTime + 40, MotionEvent.ACTION_MOVE, 500f, halfPullY, 0)
+        val up = MotionEvent.obtain(downTime, downTime + 80, MotionEvent.ACTION_UP, 500f, halfPullY, 0)
+
+        recyclerView.dispatchTouchEvent(down)
+        recyclerView.dispatchTouchEvent(halfPull)
+        assertEquals(View.VISIBLE, searchContainer.visibility)
+        assertTrue(searchContainer.pivotY > 0f)
+        assertTrue(searchContainer.translationY > 0f)
+        assertTrue(searchContainer.scaleY < 1f)
+
+        recyclerView.dispatchTouchEvent(up)
+        down.recycle()
+        halfPull.recycle()
+        up.recycle()
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        assertEquals(1f, searchContainer.alpha, 0.01f)
+        assertEquals(1f, searchContainer.scaleY, 0.01f)
+        assertEquals(0f, searchContainer.translationY, 0.01f)
+
+        helper.hide(animate = true)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        assertEquals(View.GONE, searchContainer.visibility)
+
+        helper.show(animate = true)
+        assertEquals(View.VISIBLE, searchContainer.visibility)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        assertEquals(1f, searchContainer.alpha, 0.01f)
+        assertEquals(1f, searchContainer.scaleY, 0.01f)
+        assertEquals(0f, searchContainer.translationY, 0.01f)
+
+        helper.hide(animate = true)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        assertEquals(View.GONE, searchContainer.visibility)
+        val restoredLp = searchContainer.layoutParams as ViewGroup.MarginLayoutParams
+        assertTrue(restoredLp.height > 0)
+
+        helper.detach()
+    }
+
+    @Test
+    fun `partial pull canceled back to top restores GONE cleanly`() {
+        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        val root = LayoutInflater.from(context)
+            .inflate(R.layout.fragment_task_list, null, false)
+        val searchContainer = root.findViewById<View>(R.id.taskSearchBarContainer)
+        val searchInput = root.findViewById<EditText>(R.id.etSearchTasks)
+        val clearButton = root.findViewById<ImageButton>(R.id.btnClearTaskSearch)
+        val recyclerView = root.findViewById<RecyclerView>(R.id.rvTasks)
+        val emptyView = root.findViewById<View>(R.id.emptyTasksContainer)
+        val tasksRoot = root.findViewById<ConstraintLayout>(R.id.tasksRootContent)
+        val tabCard = root.findViewById<View>(R.id.cardTaskTabSwitcher)
+
+        val tabLp = tabCard.layoutParams as ConstraintLayout.LayoutParams
+        assertEquals(tabLp.topMargin, tabLp.goneTopMargin)
+
+        recyclerView.layoutManager = LinearLayoutManager(context)
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, 1080, 1920)
+
+        val helper = PullToRevealSearchHelper(
+            searchContainer = searchContainer,
+            searchInput = searchInput,
+            clearButton = clearButton,
+            recyclerView = recyclerView,
+            emptyView = emptyView,
+            rootContainer = tasksRoot,
+            aboveAnchorView = tabCard
+        )
+
+        val downTime = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 500f, 500f, 0)
+        val pullSlightly = MotionEvent.obtain(downTime, downTime + 30, MotionEvent.ACTION_MOVE, 500f, 520f, 0)
+        val pushBack = MotionEvent.obtain(downTime, downTime + 60, MotionEvent.ACTION_MOVE, 500f, 500f, 0)
+        val up = MotionEvent.obtain(downTime, downTime + 90, MotionEvent.ACTION_UP, 500f, 500f, 0)
+
+        recyclerView.dispatchTouchEvent(down)
+        recyclerView.dispatchTouchEvent(pullSlightly)
+        recyclerView.dispatchTouchEvent(pushBack)
+        recyclerView.dispatchTouchEvent(up)
+        down.recycle()
+        pullSlightly.recycle()
+        pushBack.recycle()
+        up.recycle()
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        assertEquals(View.GONE, searchContainer.visibility)
+        helper.detach()
     }
 }

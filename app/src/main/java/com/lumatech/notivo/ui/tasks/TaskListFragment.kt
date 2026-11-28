@@ -30,7 +30,7 @@ import com.lumatech.notivo.ui.common.NotivoViewModelFactory
 import com.lumatech.notivo.ui.common.PullToRevealSearchHelper
 import com.lumatech.notivo.ui.common.areAnimationsEnabled
 import com.lumatech.notivo.ui.common.collectWithLifecycle
-import com.lumatech.notivo.ui.common.navigateSafely
+import com.lumatech.notivo.ui.common.openSettingsScreen
 import com.lumatech.notivo.ui.common.performHapticSafe
 import com.lumatech.notivo.ui.common.serviceLocator
 import com.lumatech.notivo.util.DateUtils
@@ -51,6 +51,7 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
     private var hasRenderedInitialTab: Boolean = false
     private var lastCommittedTab: TaskViewTab? = null
     private var tabAnimGeneration: Int = 0
+    private var isTabCascadePending: Boolean = false
     private var searchHelper: PullToRevealSearchHelper? = null
     private var defaultItemAnimator: RecyclerView.ItemAnimator? = null
 
@@ -88,6 +89,7 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
 
         lastCommittedTab = null
         tabAnimGeneration = 0
+        isTabCascadePending = false
 
         setupTabSwitcher()
         setupRecyclerView()
@@ -96,11 +98,20 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
         observeViewModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+        binding.btnTasksSettings.animate().cancel()
+        binding.btnTasksSettings.rotation = 0f
+    }
+
     override fun onDestroyView() {
+        binding.btnTasksSettings.animate().cancel()
+        NotivoAnimations.resetRecyclerChildren(binding.rvTasks) { taskTargetAlpha(it) }
         searchHelper?.detach()
         searchHelper = null
         defaultItemAnimator = null
         hasRenderedInitialTab = false
+        isTabCascadePending = false
         super.onDestroyView()
     }
 
@@ -184,8 +195,8 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
     }
 
     private fun setupSearchAndButtons() {
-        binding.btnTasksSettings.setOnClickListener {
-            navigateSafely(R.id.settingsFragment)
+        binding.btnTasksSettings.setOnClickListener { button ->
+            openSettingsScreen(button)
         }
 
         searchHelper = PullToRevealSearchHelper(
@@ -241,19 +252,24 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
 
             if (tabChanged && state.items.isNotEmpty()) {
                 val generation = ++tabAnimGeneration
+                isTabCascadePending = true
+                binding.rvTasks.itemAnimator?.endAnimations()
                 binding.rvTasks.itemAnimator = null
                 taskAdapter.submitList(state.items) {
                     if (!isAdded || view == null || generation != tabAnimGeneration) {
                         return@submitList
                     }
                     binding.rvTasks.scrollToPosition(0)
-                    NotivoAnimations.animateRecyclerCascade(binding.rvTasks, direction) { child ->
-                        taskTargetAlpha(child)
-                    }
-                    binding.rvTasks.post {
-                        if (isAdded && view != null && generation == tabAnimGeneration) {
-                            binding.rvTasks.itemAnimator = defaultItemAnimator
+                    NotivoAnimations.animateRecyclerCascade(
+                        recyclerView = binding.rvTasks,
+                        direction = direction,
+                        onPreDrawDispatched = {
+                            if (isAdded && view != null && generation == tabAnimGeneration) {
+                                binding.rvTasks.itemAnimator = defaultItemAnimator
+                            }
                         }
+                    ) { child ->
+                        taskTargetAlpha(child)
                     }
                 }
             } else {
@@ -265,8 +281,9 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
                     if (!isAdded || view == null || generation != tabAnimGeneration) {
                         return@submitList
                     }
-                    NotivoAnimations.resetRecyclerChildren(binding.rvTasks) { child ->
-                        taskTargetAlpha(child)
+                    if (isTabCascadePending) {
+                        resetNonAnimatingChildren()
+                        isTabCascadePending = false
                     }
                 }
             }
@@ -292,7 +309,7 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
                         } else {
                             R.string.task_unarchived_msg
                         },
-                        iconRes = if (event.archived) R.drawable.ic_folder else R.drawable.ic_restore,
+                        iconRes = if (event.archived) R.drawable.folder_icon else R.drawable.ic_restore,
                         duration = Snackbar.LENGTH_LONG,
                         actionLabelRes = R.string.action_undo,
                         onAction = {
@@ -308,6 +325,22 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
                     )
                 }
             }
+        }
+    }
+
+    private fun resetNonAnimatingChildren() {
+        for (i in 0 until binding.rvTasks.childCount) {
+            val child = binding.rvTasks.getChildAt(i)
+            val pos = binding.rvTasks.getChildAdapterPosition(child)
+            if (pos == RecyclerView.NO_POSITION) continue
+            val holder = binding.rvTasks.getChildViewHolder(child)
+            if (taskAdapter.isAnimatingToggle(holder)) continue
+            child.animate().cancel()
+            child.alpha = taskTargetAlpha(child)
+            child.translationX = 0f
+            child.translationY = 0f
+            child.scaleX = 1f
+            child.scaleY = 1f
         }
     }
 

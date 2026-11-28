@@ -31,6 +31,7 @@ import com.lumatech.notivo.ui.common.NotivoViewModelFactory
 import com.lumatech.notivo.ui.common.PullToRevealSearchHelper
 import com.lumatech.notivo.ui.common.collectWithLifecycle
 import com.lumatech.notivo.ui.common.navigateSafely
+import com.lumatech.notivo.ui.common.openSettingsScreen
 import com.lumatech.notivo.ui.common.performHapticSafe
 import com.lumatech.notivo.ui.common.putRevealOrigin
 import com.lumatech.notivo.ui.common.serviceLocator
@@ -130,7 +131,14 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         observeViewModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+        binding.btnSettings.animate().cancel()
+        binding.btnSettings.rotation = 0f
+    }
+
     override fun onDestroyView() {
+        binding.btnSettings.animate().cancel()
         chipEntries.forEach { it.colorAnimator?.cancel() }
         chipEntries.clear()
         searchHelper?.detach()
@@ -175,8 +183,8 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         binding.btnFolders.setOnClickListener {
             navigateSafely(R.id.folderManagerFragment)
         }
-        binding.btnSettings.setOnClickListener {
-            navigateSafely(R.id.settingsFragment)
+        binding.btnSettings.setOnClickListener { button ->
+            openSettingsScreen(button)
         }
         binding.btnEmptyCreateNote.setOnClickListener { view ->
             val lockedFolder = viewModel.uiState.value.lockedActiveFolder
@@ -228,21 +236,27 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
 
             if (filterChanged && state.notes.isNotEmpty()) {
                 val generation = ++filterAnimGeneration
+                binding.rvNotes.itemAnimator?.endAnimations()
                 binding.rvNotes.itemAnimator = null
                 noteAdapter.submitList(state.notes) {
                     if (!isAdded || view == null || generation != filterAnimGeneration) {
                         return@submitList
                     }
-                    resetGridSpanAlignment(scrollToTop = true)
-                    NotivoAnimations.animateRecyclerCascade(binding.rvNotes, direction) { 1f }
-                    binding.rvNotes.post {
-                        if (isAdded && view != null && generation == filterAnimGeneration) {
-                            binding.rvNotes.itemAnimator = defaultItemAnimator
+                    NotivoAnimations.resetRecyclerChildren(binding.rvNotes) { 1f }
+                    resetGridSpanAlignment(scrollToTop = true, layoutMode = state.layoutMode)
+                    NotivoAnimations.animateRecyclerCascade(
+                        recyclerView = binding.rvNotes,
+                        direction = direction,
+                        onPreDrawDispatched = {
+                            if (isAdded && view != null && generation == filterAnimGeneration) {
+                                binding.rvNotes.itemAnimator = defaultItemAnimator
+                            }
                         }
-                    }
+                    ) { 1f }
                 }
             } else {
                 val generation = ++filterAnimGeneration
+                binding.rvNotes.itemAnimator?.endAnimations()
                 if (binding.rvNotes.itemAnimator == null) {
                     binding.rvNotes.itemAnimator = defaultItemAnimator
                 }
@@ -250,7 +264,7 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
                     if (!isAdded || view == null || generation != filterAnimGeneration) {
                         return@submitList
                     }
-                    resetGridSpanAlignment(scrollToTop = false)
+                    resetGridSpanAlignment(scrollToTop = false, layoutMode = state.layoutMode)
                     NotivoAnimations.resetRecyclerChildren(binding.rvNotes) { 1f }
                 }
             }
@@ -293,25 +307,31 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
         }
     }
 
-    private fun resetGridSpanAlignment(scrollToTop: Boolean) {
+    private fun resetGridSpanAlignment(scrollToTop: Boolean, layoutMode: NoteLayoutMode) {
+        if (scrollToTop) {
+            // Recreating the LayoutManager clears detached/removed children and span lookups
+            // before layout, preventing StaggeredGridLayoutManager from anchoring on a removed
+            // position-0 view and dropping remaining items when scrollToPositionWithOffset runs.
+            currentLayoutMode = layoutMode
+            binding.rvNotes.layoutManager = createLayoutManager(layoutMode)
+            return
+        }
         val staggered = binding.rvNotes.layoutManager as? StaggeredGridLayoutManager
         if (staggered != null) {
             staggered.invalidateSpanAssignments()
-            if (scrollToTop) {
-                staggered.scrollToPositionWithOffset(0, 0)
-            }
             binding.rvNotes.requestLayout()
-        } else if (scrollToTop) {
-            binding.rvNotes.scrollToPosition(0)
         }
     }
 
     private fun applyLayoutModeIfNeeded(mode: NoteLayoutMode) {
         if (currentLayoutMode == mode) return
         currentLayoutMode = mode
+        binding.rvNotes.layoutManager = createLayoutManager(mode)
+    }
 
+    private fun createLayoutManager(mode: NoteLayoutMode): RecyclerView.LayoutManager {
         val spanCount = resources.getInteger(R.integer.notes_grid_span_count)
-        binding.rvNotes.layoutManager = when (mode) {
+        return when (mode) {
             NoteLayoutMode.GRID -> StaggeredGridLayoutManager(
                 spanCount,
                 StaggeredGridLayoutManager.VERTICAL

@@ -16,12 +16,15 @@ import com.lumatech.notivo.domain.model.Note
 import com.lumatech.notivo.domain.model.Task
 import com.lumatech.notivo.domain.model.TaskPriority
 import com.lumatech.notivo.ui.MainActivity
+import com.lumatech.notivo.ui.common.AnimatedStrikeTextView
 import com.lumatech.notivo.ui.common.BindingFragment
 import com.lumatech.notivo.ui.common.ExpandableFabView
+import com.lumatech.notivo.ui.common.NotivoAnimations
 import com.lumatech.notivo.ui.common.NotivoViewModelFactory
 import com.lumatech.notivo.ui.common.collectWithLifecycle
 import com.lumatech.notivo.ui.common.colorRes
 import com.lumatech.notivo.ui.common.navigateSafely
+import com.lumatech.notivo.ui.common.openSettingsScreen
 import com.lumatech.notivo.ui.common.performConfirmHaptic
 import com.lumatech.notivo.ui.common.putRevealOrigin
 import com.lumatech.notivo.ui.common.serviceLocator
@@ -77,6 +80,17 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
         observeViewModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+        binding.btnDashboardSettings.animate().cancel()
+        binding.btnDashboardSettings.rotation = 0f
+    }
+
+    override fun onDestroyView() {
+        binding.btnDashboardSettings.animate().cancel()
+        super.onDestroyView()
+    }
+
     private fun setupRecentNotesRecycler() {
         recentNotesAdapter = NoteAdapter(
             compactHorizontal = false,
@@ -98,8 +112,8 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
     }
 
     private fun setupActions() {
-        binding.btnDashboardSettings.setOnClickListener {
-            navigateSafely(R.id.settingsFragment)
+        binding.btnDashboardSettings.setOnClickListener { button ->
+            openSettingsScreen(button)
         }
         binding.statNotesBox.setOnClickListener {
             (activity as? MainActivity)?.switchBottomTab(R.id.noteListFragment)
@@ -175,6 +189,11 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
 
     private fun renderUpcomingTasks(tasks: List<Task>, fontScale: Float) {
         val container = binding.dashboardUpcomingTasksList
+        for (i in 0 until container.childCount) {
+            val child = container.getChildAt(i)
+            child.animate().setListener(null).cancel()
+            child.findViewById<AnimatedStrikeTextView>(R.id.tvTaskTitle)?.setStruck(false)
+        }
         container.removeAllViews()
 
         if (tasks.isEmpty()) {
@@ -186,7 +205,9 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
         val inflater = LayoutInflater.from(requireContext())
         tasks.forEach { task ->
             val rowBinding = ItemTaskRowBinding.inflate(inflater, container, false)
+            rowBinding.cbTaskDone.setOnCheckedChangeListener(null)
             rowBinding.cbTaskDone.isChecked = task.isCompleted
+            rowBinding.tvTaskTitle.setStruck(task.isCompleted)
             rowBinding.tvTaskTitle.text = task.title
             rowBinding.tvTaskTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f * fontScale)
             rowBinding.tvTaskMeta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f * fontScale)
@@ -197,9 +218,21 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
             rowBinding.viewPriorityStripe.backgroundTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(requireContext(), task.priority.colorRes())
             )
-            rowBinding.cbTaskDone.setOnCheckedChangeListener { buttonView, _ ->
+            rowBinding.cbTaskDone.setOnCheckedChangeListener { buttonView, isChecked ->
+                if (!isChecked) return@setOnCheckedChangeListener
+                rowBinding.cbTaskDone.isClickable = false
+                rowBinding.taskCardRoot.isClickable = false
                 buttonView.performConfirmHaptic()
-                viewModel.toggleTaskCompletion(task)
+                NotivoAnimations.animateTaskCheckOff(
+                    cardView = rowBinding.taskCardRoot,
+                    titleView = rowBinding.tvTaskTitle,
+                    checked = true,
+                    slideOutRight = true
+                ) {
+                    if (isAdded && view != null) {
+                        viewModel.toggleTaskCompletion(task)
+                    }
+                }
             }
             rowBinding.taskCardRoot.setOnClickListener {
                 (activity as? MainActivity)?.switchBottomTab(R.id.taskListFragment)

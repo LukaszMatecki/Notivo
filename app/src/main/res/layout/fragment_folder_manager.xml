@@ -22,7 +22,7 @@
             android:layout_height="48dp"
             android:background="@drawable/bg_toolbar_ripple"
             android:contentDescription="@string/action_back"
-            app:srcCompat="@drawable/ic_arrow_back"
+            app:srcCompat="@drawable/ic_chevron_left"
             app:tint="?attr/colorOnSurface" />
 
         <TextView

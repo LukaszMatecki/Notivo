@@ -125,6 +125,14 @@
     <style name="ThemeOverlay.Notivo.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Widget.Notivo.BottomSheet</item>
         <item name="elevationOverlayEnabled">false</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Notivo.BottomSheet</item>
+        <item name="android:backgroundDimAmount">0.42</item>
+    </style>
+
+    <style name="Animation.Notivo.BottomSheet" parent="Animation.Design.BottomSheetDialog">
+        <item name="android:windowEnterAnimation">@anim/notivo_sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/notivo_sheet_exit</item>
     </style>
 
     <style name="Widget.Notivo.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">

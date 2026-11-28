@@ -1,11 +1,13 @@
 package com.lumatech.notivo.ui.common
 
 import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.content.res.ColorStateList
 import android.view.View
 import android.view.ViewAnimationUtils
+import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.HorizontalScrollView
@@ -28,10 +30,12 @@ object NotivoAnimations {
     fun animateRecyclerCascade(
         recyclerView: RecyclerView,
         direction: Int = 0,
+        onPreDrawDispatched: (() -> Unit)? = null,
         targetAlphaProvider: (View) -> Float = { 1f }
     ) {
         if (!recyclerView.context.areAnimationsEnabled()) {
             resetRecyclerChildren(recyclerView, targetAlphaProvider)
+            onPreDrawDispatched?.invoke()
             return
         }
         val density = recyclerView.resources.displayMetrics.density
@@ -42,7 +46,10 @@ object NotivoAnimations {
         recyclerView.invalidate()
         recyclerView.doOnPreDraw {
             val childCount = recyclerView.childCount
-            if (childCount == 0) return@doOnPreDraw
+            if (childCount == 0) {
+                recyclerView.postOnAnimation { onPreDrawDispatched?.invoke() }
+                return@doOnPreDraw
+            }
 
             val orderedChildren = (0 until childCount)
                 .map { recyclerView.getChildAt(it) }
@@ -68,6 +75,7 @@ object NotivoAnimations {
                     .setInterpolator(interpolator)
                     .start()
             }
+            recyclerView.postOnAnimation { onPreDrawDispatched?.invoke() }
         }
     }
 
@@ -86,6 +94,65 @@ object NotivoAnimations {
             child.translationY = 0f
             child.scaleX = 1f
             child.scaleY = 1f
+        }
+    }
+
+    /**
+     * Animates checking or unchecking a task row: runs the title strikethrough and, when
+     * [slideOutRight] is true, glides [cardView] off the right side of the screen before
+     * invoking [onEnd].
+     */
+    fun animateTaskCheckOff(
+        cardView: View,
+        titleView: AnimatedStrikeTextView,
+        checked: Boolean,
+        slideOutRight: Boolean,
+        onEnd: () -> Unit
+    ) {
+        cardView.animate().setListener(null).cancel()
+        if (!cardView.context.areAnimationsEnabled()) {
+            titleView.setStruck(checked)
+            cardView.alpha = if (checked && slideOutRight) 0f else if (checked) 0.62f else 1f
+            onEnd()
+            return
+        }
+
+        if (checked && slideOutRight) {
+            val parentWidth = (cardView.parent as? View)?.width ?: 0
+            val screenWidth = cardView.resources.displayMetrics.widthPixels
+            val density = cardView.resources.displayMetrics.density
+            val slideDistance =
+                maxOf(cardView.width, parentWidth, screenWidth).toFloat() + 24f * density
+
+            var cancelled = false
+            titleView.animateStrike(true)
+            cardView.animate()
+                .translationX(slideDistance)
+                .alpha(0f)
+                .setStartDelay(120L)
+                .setDuration(300L)
+                .setInterpolator(PathInterpolator(0.32f, 0f, 0.2f, 1f))
+                .setListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationCancel(animation: Animator) {
+                        cancelled = true
+                    }
+
+                    override fun onAnimationEnd(animation: Animator) {
+                        cardView.animate().setListener(null)
+                        if (!cancelled) {
+                            onEnd()
+                        }
+                    }
+                })
+                .start()
+        } else {
+            cardView.animate()
+                .alpha(if (checked) 0.62f else 1f)
+                .setDuration(220L)
+                .start()
+            titleView.animateStrike(checked) {
+                onEnd()
+            }
         }
     }
 
@@ -235,6 +302,93 @@ object NotivoAnimations {
                     .setDuration(240L)
                     .setInterpolator(FastOutSlowInInterpolator())
                     .start()
+            }
+
+            onAnimatorCreated(reveal)
+            reveal.start()
+        }
+    }
+
+    /**
+     * Expands [rootView] radially from the tapped Settings icon while smoothly cascading
+     * [toolbar] and the grouped section children inside [sectionsContainer].
+     */
+    fun playSettingsReveal(
+        rootView: View,
+        toolbar: View,
+        sectionsContainer: ViewGroup,
+        revealCenterX: Int,
+        revealCenterY: Int,
+        startRadius: Float,
+        onAnimatorCreated: (Animator) -> Unit = {}
+    ) {
+        if (!rootView.context.areAnimationsEnabled()) return
+
+        rootView.doOnPreDraw {
+            if (!rootView.isAttachedToWindow || rootView.visibility != View.VISIBLE) {
+                return@doOnPreDraw
+            }
+            val location = IntArray(2)
+            rootView.getLocationInWindow(location)
+            val localX = (revealCenterX - location[0]).coerceIn(0, rootView.width)
+            val localY = (revealCenterY - location[1]).coerceIn(0, rootView.height)
+            val maxDx = maxOf(localX, rootView.width - localX).toDouble()
+            val maxDy = maxOf(localY, rootView.height - localY).toDouble()
+            val endRadius = hypot(maxDx, maxDy).toFloat().coerceAtLeast(startRadius)
+
+            val emphasizedInterpolator = PathInterpolator(0.05f, 0.7f, 0.1f, 1.0f)
+            val reveal = ViewAnimationUtils.createCircularReveal(
+                rootView,
+                localX,
+                localY,
+                startRadius.coerceAtLeast(1f),
+                endRadius
+            ).apply {
+                duration = 420L
+                interpolator = emphasizedInterpolator
+            }
+
+            rootView.pivotX = localX.toFloat()
+            rootView.pivotY = localY.toFloat()
+            rootView.scaleX = 0.985f
+            rootView.scaleY = 0.985f
+            rootView.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(400L)
+                .setInterpolator(emphasizedInterpolator)
+                .start()
+
+            val density = rootView.resources.displayMetrics.density
+            val smoothCurve = PathInterpolator(0.22f, 1f, 0.36f, 1f)
+
+            toolbar.animate().cancel()
+            toolbar.alpha = 0f
+            toolbar.translationY = -4f * density
+            toolbar.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(20L)
+                .setDuration(260L)
+                .setInterpolator(smoothCurve)
+                .start()
+
+            val itemOffsetY = 12f * density
+            var visibleIndex = 0
+            for (i in 0 until sectionsContainer.childCount) {
+                val child = sectionsContainer.getChildAt(i)
+                if (child.visibility == View.GONE) continue
+                child.animate().cancel()
+                child.alpha = 0f
+                child.translationY = itemOffsetY
+                child.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay((35L + visibleIndex * 18L).coerceAtMost(120L))
+                    .setDuration(300L)
+                    .setInterpolator(smoothCurve)
+                    .start()
+                visibleIndex++
             }
 
             onAnimatorCreated(reveal)

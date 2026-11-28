@@ -3,23 +3,22 @@ package com.lumatech.notivo.ui.notes.editor
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.setFragmentResult
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.color.MaterialColors
 import com.lumatech.notivo.R
 import com.lumatech.notivo.databinding.BottomSheetFolderPickerBinding
+import com.lumatech.notivo.databinding.ItemOptionSheetBinding
 import com.lumatech.notivo.domain.model.Folder
+import com.lumatech.notivo.ui.common.applyNotivoSheetStyle
+import com.lumatech.notivo.ui.common.performConfirmHaptic
 import com.lumatech.notivo.ui.common.serviceLocator
 import kotlinx.coroutines.launch
 
@@ -38,6 +37,11 @@ class FolderPickerBottomSheet : BottomSheetDialogFragment() {
     ): View {
         _binding = BottomSheetFolderPickerBinding.inflate(inflater, container, false)
         return binding.root
+    }
+
+    override fun onStart() {
+        super.onStart()
+        applyNotivoSheetStyle(binding.root)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -94,78 +98,39 @@ class FolderPickerBottomSheet : BottomSheetDialogFragment() {
         onClick: () -> Unit
     ): View {
         val context = requireContext()
-        val density = resources.displayMetrics.density
-        val outValue = TypedValue()
-        context.theme.resolveAttribute(android.R.attr.selectableItemBackground, outValue, true)
+        val row = ItemOptionSheetBinding.inflate(layoutInflater, binding.folderPickerList, false)
 
-        val row = LinearLayout(context).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                (52 * density).toInt()
-            )
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding((8 * density).toInt(), 0, (8 * density).toInt(), 0)
-            setBackgroundResource(outValue.resourceId)
-            setOnClickListener { onClick() }
+        val surfaceColor = ContextCompat.getColor(context, R.color.notivo_surface)
+        val selectedContainer = ContextCompat.getColor(context, R.color.notivo_primary_container)
+        val selectedContent = ContextCompat.getColor(context, R.color.notivo_on_primary_container)
+        val normalTitle = ContextCompat.getColor(context, R.color.notivo_on_surface)
+        val normalVariant = ContextCompat.getColor(context, R.color.notivo_on_surface_variant)
+
+        row.cardOptionItem.setCardBackgroundColor(if (isSelected) selectedContainer else surfaceColor)
+        row.cardOptionItem.strokeWidth = 0
+
+        row.ivOptionIcon.isVisible = true
+        row.ivOptionIcon.setImageResource(R.drawable.folder_icon)
+        val iconColor = colorHex?.let { runCatching { Color.parseColor(it) }.getOrNull() }
+            ?: if (isSelected) selectedContent else normalVariant
+        row.ivOptionIcon.imageTintList = ColorStateList.valueOf(iconColor)
+
+        row.tvOptionTitle.text = label
+        row.tvOptionTitle.setTextColor(if (isSelected) selectedContent else normalTitle)
+
+        row.ivOptionTrailingLock.isVisible = isPrivate
+        row.ivOptionTrailingLock.imageTintList = ColorStateList.valueOf(
+            if (isSelected) selectedContent else normalVariant
+        )
+
+        row.ivOptionCheck.isVisible = isSelected
+        row.ivOptionCheck.imageTintList = ColorStateList.valueOf(selectedContent)
+
+        row.cardOptionItem.setOnClickListener {
+            it.performConfirmHaptic()
+            onClick()
         }
-
-        val iconView = ImageView(context).apply {
-            val size = (24 * density).toInt()
-            layoutParams = LinearLayout.LayoutParams(size, size).apply {
-                marginEnd = (14 * density).toInt()
-            }
-            setImageResource(R.drawable.ic_folder)
-            val tintColor = colorHex?.let {
-                runCatching { Color.parseColor(it) }.getOrNull()
-            } ?: MaterialColors.getColor(
-                requireView(),
-                com.google.android.material.R.attr.colorOnSurfaceVariant
-            )
-            imageTintList = ColorStateList.valueOf(tintColor)
-        }
-        row.addView(iconView)
-
-        val titleView = TextView(context).apply {
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            text = label
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
-        }
-        row.addView(titleView)
-
-        if (isPrivate) {
-            val lockIcon = ImageView(context).apply {
-                val size = (16 * density).toInt()
-                layoutParams = LinearLayout.LayoutParams(size, size).apply {
-                    marginEnd = (10 * density).toInt()
-                }
-                setImageResource(R.drawable.ic_lock)
-                imageTintList = ColorStateList.valueOf(
-                    MaterialColors.getColor(
-                        requireView(),
-                        com.google.android.material.R.attr.colorOnSurfaceVariant
-                    )
-                )
-            }
-            row.addView(lockIcon)
-        }
-
-        if (isSelected) {
-            val checkIcon = ImageView(context).apply {
-                val size = (20 * density).toInt()
-                layoutParams = LinearLayout.LayoutParams(size, size)
-                setImageResource(R.drawable.ic_check)
-                imageTintList = ColorStateList.valueOf(
-                    MaterialColors.getColor(
-                        requireView(),
-                        androidx.appcompat.R.attr.colorPrimary
-                    )
-                )
-            }
-            row.addView(checkIcon)
-        }
-
-        return row
+        return row.root
     }
 
     private fun deliverSelection(folderId: Long) {

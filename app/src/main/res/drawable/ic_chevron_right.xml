@@ -2,11 +2,15 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
+    android:viewportWidth="64"
+    android:viewportHeight="64"
     android:autoMirrored="true"
     android:tint="?attr/colorControlNormal">
     <path
-        android:fillColor="@android:color/white"
-        android:pathData="M10,6L8.59,7.41L13.17,12l-4.58,4.59L10,18l6,-6L10,6z" />
+        android:fillColor="#00000000"
+        android:pathData="M23,14L41,32L23,50"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4" />
 </vector>

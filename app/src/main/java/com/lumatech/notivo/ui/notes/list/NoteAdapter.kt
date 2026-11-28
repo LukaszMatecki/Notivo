@@ -1,9 +1,12 @@
 package com.lumatech.notivo.ui.notes.list
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -64,17 +67,26 @@ class NoteAdapter(
         holder.bind(getItem(position))
     }
 
+    override fun onViewRecycled(holder: NoteViewHolder) {
+        super.onViewRecycled(holder)
+        holder.resetTransformState()
+    }
+
     inner class NoteViewHolder(
         private val binding: ItemNoteCardBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(note: Note) {
+        fun resetTransformState() {
             binding.noteCardRoot.animate().cancel()
             binding.noteCardRoot.alpha = 1f
             binding.noteCardRoot.translationX = 0f
             binding.noteCardRoot.translationY = 0f
             binding.noteCardRoot.scaleX = 1f
             binding.noteCardRoot.scaleY = 1f
+        }
+
+        fun bind(note: Note) {
+            resetTransformState()
 
             val context = binding.root.context
             val scale = fontSizeOption.scaleFactor
@@ -94,6 +106,18 @@ class NoteAdapter(
                 binding.root,
                 com.google.android.material.R.attr.colorSurfaceContainer
             )
+            val defaultPrimaryTextColor = MaterialColors.getColor(
+                binding.root,
+                com.google.android.material.R.attr.colorOnSurface
+            )
+            val defaultSecondaryTextColor = MaterialColors.getColor(
+                binding.root,
+                com.google.android.material.R.attr.colorOnSurfaceVariant
+            )
+            val defaultPinColor = MaterialColors.getColor(
+                binding.root,
+                androidx.appcompat.R.attr.colorPrimary
+            )
 
             if (note.isLocked) {
                 binding.cardImageContainer.visibility = View.GONE
@@ -101,8 +125,27 @@ class NoteAdapter(
                 binding.tvCardPreview.visibility = View.GONE
                 binding.lockedPlaceholder.visibility = View.VISIBLE
                 binding.noteCardRoot.setCardBackgroundColor(defaultSurfaceColor)
+                binding.tvCardTitle.setTextColor(defaultPrimaryTextColor)
+                binding.tvCardPreview.setTextColor(defaultSecondaryTextColor)
+                binding.tvCardDate.setTextColor(defaultSecondaryTextColor)
+                binding.ivCardPin.imageTintList = ColorStateList.valueOf(defaultPinColor)
             } else {
                 binding.lockedPlaceholder.visibility = View.GONE
+                val customBg = NoteColorPalette.resolveBackgroundColor(context, note.colorHex)
+                val isDarkCustomNote = customBg != null && NoteColorPalette.isDarkThemeActive(context)
+                val primaryTextColor = if (isDarkCustomNote) Color.WHITE else defaultPrimaryTextColor
+                val secondaryTextColor = if (isDarkCustomNote) {
+                    ColorUtils.setAlphaComponent(Color.WHITE, 212)
+                } else {
+                    defaultSecondaryTextColor
+                }
+                val pinTintColor = if (isDarkCustomNote) Color.WHITE else defaultPinColor
+
+                binding.noteCardRoot.setCardBackgroundColor(customBg ?: defaultSurfaceColor)
+                binding.tvCardTitle.setTextColor(primaryTextColor)
+                binding.tvCardPreview.setTextColor(secondaryTextColor)
+                binding.tvCardDate.setTextColor(secondaryTextColor)
+                binding.ivCardPin.imageTintList = ColorStateList.valueOf(pinTintColor)
 
                 if (note.imagePaths.isNotEmpty()) {
                     binding.cardImageContainer.visibility = View.VISIBLE
@@ -130,16 +173,10 @@ class NoteAdapter(
                     }
                     else -> {
                         binding.tvCardPreview.visibility = View.VISIBLE
-                        val mutedColor = MaterialColors.getColor(
-                            binding.root,
-                            com.google.android.material.R.attr.colorOnSurfaceVariant
-                        )
-                        binding.tvCardPreview.text = NoteContentFormatter.formatPreview(note.content, mutedColor)
+                        binding.tvCardPreview.text =
+                            NoteContentFormatter.formatPreview(note.content, secondaryTextColor)
                     }
                 }
-
-                val customBg = NoteColorPalette.resolveBackgroundColor(context, note.colorHex)
-                binding.noteCardRoot.setCardBackgroundColor(customBg ?: defaultSurfaceColor)
             }
 
             binding.root.contentDescription = buildAccessibilitySummary(displayTitle, note, folder)

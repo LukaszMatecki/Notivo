@@ -1,6 +1,7 @@
 package com.lumatech.notivo.ui.common
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -13,6 +14,7 @@ import android.text.style.LeadingMarginSpan
 import android.text.style.StrikethroughSpan
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.animation.PathInterpolator
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
 import android.widget.TextView
@@ -20,12 +22,18 @@ import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.IdRes
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.lumatech.notivo.NotivoApplication
 import com.lumatech.notivo.R
 import com.lumatech.notivo.di.ServiceLocator
@@ -101,6 +109,48 @@ fun Fragment.navigateSafely(
         }
         runCatching { navController.navigate(destinationId, args, options) }
     }
+}
+
+/**
+ * Opens [SettingsFragment] with a circular reveal anchored at [anchor] and a subtle rotation on
+ * the settings icon, collapsing back toward the top-right corner when popped.
+ */
+fun Fragment.openSettingsScreen(anchor: View? = null) {
+    if (!isAdded) return
+    val navController = runCatching { findNavController() }.getOrNull() ?: return
+    if (navController.currentDestination?.id == R.id.settingsFragment) return
+
+    val hasRevealOrigin = anchor != null &&
+        anchor.isAttachedToWindow &&
+        anchor.width > 0 &&
+        anchor.height > 0
+    val animationsEnabled = requireContext().areAnimationsEnabled()
+
+    if (hasRevealOrigin && animationsEnabled) {
+        anchor.performHapticSafe(HapticFeedbackConstants.KEYBOARD_TAP)
+        anchor.animate().cancel()
+        anchor.rotation = 0f
+        anchor.animate()
+            .rotationBy(60f)
+            .setDuration(320L)
+            .setInterpolator(PathInterpolator(0.22f, 1f, 0.36f, 1f))
+            .start()
+    }
+
+    val args = if (hasRevealOrigin) Bundle().putRevealOrigin(anchor) else null
+    val options = if (animationsEnabled) {
+        NavOptions.Builder()
+            .setEnterAnim(
+                if (hasRevealOrigin) R.anim.notivo_settings_enter_hold else R.anim.notivo_settings_enter
+            )
+            .setExitAnim(R.anim.notivo_settings_exit_bg)
+            .setPopEnterAnim(R.anim.notivo_settings_pop_enter_bg)
+            .setPopExitAnim(R.anim.notivo_settings_pop_exit)
+            .build()
+    } else {
+        null
+    }
+    runCatching { navController.navigate(R.id.settingsFragment, args, options) }
 }
 
 fun View.performHapticSafe(feedbackConstant: Int = HapticFeedbackConstants.KEYBOARD_TAP) {
@@ -211,18 +261,58 @@ fun TaskPriority.colorRes(): Int = when (this) {
 }
 
 /**
- * Configures a flat circular color swatch with a subtle hairline border so light swatches remain
- * clearly separated against light surfaces without drop shadows.
+ * Configures a flat circular color swatch without drop shadows or border strokes by default.
  */
 fun ImageView.styleColorSwatch(
     @ColorInt fillColor: Int,
-    @ColorInt strokeColor: Int = ContextCompat.getColor(context, R.color.notivo_outline)
+    @ColorInt strokeColor: Int = Color.TRANSPARENT,
+    strokeWidthDp: Float = 0f
 ) {
     val density = resources.displayMetrics.density
     background = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         setColor(fillColor)
-        setStroke((1.25f * density).toInt().coerceAtLeast(1), strokeColor)
+        if (strokeWidthDp > 0f && strokeColor != Color.TRANSPARENT) {
+            setStroke((strokeWidthDp * density).toInt().coerceAtLeast(1), strokeColor)
+        }
     }
     elevation = 0f
+}
+
+/**
+ * Configures a [BottomSheetDialog] with clipped 28dp rounded corners, expanded initial state,
+ * smooth dismiss animation, and edge-to-edge navigation/IME bottom inset padding.
+ */
+fun BottomSheetDialog.applyNotivoSheetStyle(contentView: View) {
+    dismissWithAnimation = true
+    val initialBottomPadding = contentView.paddingBottom
+    ViewCompat.setOnApplyWindowInsetsListener(contentView) { view, insets ->
+        val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+        val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+        view.updatePadding(bottom = initialBottomPadding + maxOf(navBottom, imeBottom))
+        insets
+    }
+    val configureSheet = {
+        findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.let { sheet ->
+            sheet.clipToOutline = true
+            (sheet.background as? com.google.android.material.shape.MaterialShapeDrawable)?.let {
+                it.strokeWidth = 0f
+            }
+            BottomSheetBehavior.from(sheet).apply {
+                skipCollapsed = true
+                isFitToContents = true
+                state = BottomSheetBehavior.STATE_EXPANDED
+            }
+            ViewCompat.requestApplyInsets(contentView)
+        }
+    }
+    if (isShowing) {
+        configureSheet()
+    } else {
+        setOnShowListener { configureSheet() }
+    }
+}
+
+fun BottomSheetDialogFragment.applyNotivoSheetStyle(contentView: View) {
+    (dialog as? BottomSheetDialog)?.applyNotivoSheetStyle(contentView)
 }

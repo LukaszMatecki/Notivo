@@ -3,13 +3,17 @@ package com.lumatech.notivo.ui.folders
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.view.Gravity
 import android.view.LayoutInflater
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.lumatech.notivo.R
 import com.lumatech.notivo.databinding.DialogFolderEditorBinding
 import com.lumatech.notivo.domain.model.Folder
+import com.lumatech.notivo.ui.common.applyNotivoSheetStyle
+import com.lumatech.notivo.ui.common.performConfirmHaptic
 import com.lumatech.notivo.ui.common.styleColorSwatch
 import com.lumatech.notivo.util.Constants
 
@@ -36,38 +40,45 @@ object FolderDialogHelper {
             sheetBinding.switchFolderPrivate.isChecked = existingFolder.isPrivate
         }
 
-        val swatchViews = mutableListOf<Pair<String, ImageView>>()
+        val swatchViews = mutableListOf<Triple<String, Int, ImageView>>()
         val density = context.resources.displayMetrics.density
         val sizePx = (40 * density).toInt()
-        val marginPx = (8 * density).toInt()
+        val paddingPx = (9 * density).toInt()
 
         Constants.FOLDER_COLORS.forEach { option ->
+            val fillColor = Color.parseColor(option.hex)
+            val cell = FrameLayout(context).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f
+                )
+            }
             val swatch = ImageView(context).apply {
-                layoutParams = LinearLayout.LayoutParams(sizePx, sizePx).apply {
-                    marginEnd = marginPx
-                }
-                styleColorSwatch(Color.parseColor(option.hex))
+                layoutParams = FrameLayout.LayoutParams(sizePx, sizePx, Gravity.CENTER)
+                styleColorSwatch(fillColor)
                 setImageResource(R.drawable.ic_check)
                 imageTintList = ColorStateList.valueOf(Color.WHITE)
                 scaleType = ImageView.ScaleType.CENTER_INSIDE
                 contentDescription = option.name
-                val padding = (9 * density).toInt()
-                setPadding(padding, padding, padding, padding)
+                setPadding(paddingPx, paddingPx, paddingPx, paddingPx)
             }
-            swatchViews.add(option.hex to swatch)
-            sheetBinding.folderColorsContainer.addView(swatch)
+            cell.addView(swatch)
+            swatchViews.add(Triple(option.hex, fillColor, swatch))
+            sheetBinding.folderColorsContainer.addView(cell)
         }
 
         fun refreshSwatches() {
-            swatchViews.forEach { (hex, view) ->
-                view.setImageResource(
-                    if (hex.equals(selectedColorHex, ignoreCase = true)) R.drawable.ic_check else 0
-                )
+            swatchViews.forEach { (hex, fillColor, view) ->
+                val isSelected = hex.equals(selectedColorHex, ignoreCase = true)
+                view.styleColorSwatch(fillColor)
+                view.setImageResource(if (isSelected) R.drawable.ic_check else 0)
             }
         }
 
-        swatchViews.forEach { (hex, view) ->
+        swatchViews.forEach { (hex, _, view) ->
             view.setOnClickListener {
+                it.performConfirmHaptic()
                 selectedColorHex = hex
                 refreshSwatches()
             }
@@ -108,6 +119,7 @@ object FolderDialogHelper {
         }
 
         dialog.setContentView(sheetBinding.root)
+        dialog.applyNotivoSheetStyle(sheetBinding.root)
         dialog.show()
     }
 }

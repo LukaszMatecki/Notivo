@@ -46,7 +46,7 @@ class AnimatedStrikeTextView @JvmOverloads constructor(
 
         var cancelled = false
         animator = ValueAnimator.ofFloat(strikeProgress, endValue).apply {
-            duration = 260L
+            duration = 220L
             interpolator = DecelerateInterpolator()
             addUpdateListener { anim ->
                 strikeProgress = anim.animatedValue as Float

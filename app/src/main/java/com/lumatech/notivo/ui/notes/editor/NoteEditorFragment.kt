@@ -3,6 +3,7 @@ package com.lumatech.notivo.ui.notes.editor
 import android.animation.Animator
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
 import android.text.Spanned
@@ -14,6 +15,7 @@ import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.setFragmentResultListener
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -379,14 +381,11 @@ class NoteEditorFragment : BindingFragment<FragmentNoteEditorBinding>(
 
             applyBackgroundColor(state.colorHex)
             updateSecurityAndPinIcons(state)
-            updateFolderBadge(state.folderId)
             renderAttachedImages(state.imagePaths)
             (activity as? MainActivity)?.setScreenSecurity(state.isLocked || state.isPrivateFolder)
         }
 
-        collectWithLifecycle(viewModel.folders) {
-            updateFolderBadge(viewModel.uiState.value.folderId)
-        }
+        collectWithLifecycle(viewModel.folders) { }
 
         collectWithLifecycle(viewModel.events) { event ->
             when (event) {
@@ -454,8 +453,37 @@ class NoteEditorFragment : BindingFragment<FragmentNoteEditorBinding>(
             binding.root,
             com.google.android.material.R.attr.colorSurface
         )
+        val defaultOnSurface = MaterialColors.getColor(
+            binding.root,
+            com.google.android.material.R.attr.colorOnSurface
+        )
+        val defaultOnSurfaceVariant = MaterialColors.getColor(
+            binding.root,
+            com.google.android.material.R.attr.colorOnSurfaceVariant
+        )
         val resolved = NoteColorPalette.resolveBackgroundColor(requireContext(), colorHex)
         binding.editorRoot.setBackgroundColor(resolved ?: defaultSurface)
+
+        val useCrispLightInk = resolved != null && NoteColorPalette.isDarkThemeActive(requireContext())
+        val primaryInk = if (useCrispLightInk) Color.WHITE else defaultOnSurface
+        val secondaryInk = if (useCrispLightInk) {
+            ColorUtils.setAlphaComponent(Color.WHITE, 200)
+        } else {
+            defaultOnSurfaceVariant
+        }
+        binding.etNoteTitle.setTextColor(primaryInk)
+        binding.etNoteTitle.setHintTextColor(secondaryInk)
+        binding.etNoteContent.setTextColor(primaryInk)
+        binding.etNoteContent.setHintTextColor(secondaryInk)
+        binding.tvEditorDate.setTextColor(secondaryInk)
+        binding.tvEditorDate.alpha = if (useCrispLightInk) 0.78f else 0.62f
+
+        val topTint = ColorStateList.valueOf(primaryInk)
+        binding.btnBack.imageTintList = topTint
+        binding.btnActionFolder.imageTintList = topTint
+        binding.btnUndo.imageTintList = topTint
+        binding.btnRedo.imageTintList = topTint
+
         (activity as? MainActivity)?.setSystemBarSurfaceColor(resolved)
     }
 
@@ -484,18 +512,6 @@ class NoteEditorFragment : BindingFragment<FragmentNoteEditorBinding>(
         )
     }
 
-    private fun updateFolderBadge(folderId: Long?) {
-        val folder = folderId?.let { id ->
-            viewModel.folders.value.firstOrNull { it.id == id }
-        }
-        if (folder != null) {
-            binding.tvEditorFolderBadge.visibility = View.VISIBLE
-            binding.tvEditorFolderBadge.text = folder.name
-        } else {
-            binding.tvEditorFolderBadge.visibility = View.GONE
-        }
-    }
-
     private fun renderAttachedImages(paths: List<String>) {
         if (paths == renderedImagePaths) return
         renderedImagePaths = paths
@@ -511,7 +527,7 @@ class NoteEditorFragment : BindingFragment<FragmentNoteEditorBinding>(
         val inflater = layoutInflater
         paths.forEach { path ->
             val itemBinding = ItemEditorImageBinding.inflate(inflater, container, false)
-            NoteImageStorage.loadInto(itemBinding.ivEditorAttachment, path, 1080, 720)
+            NoteImageStorage.loadInto(itemBinding.ivEditorAttachment, path, 1440, 1440)
             itemBinding.btnRemoveAttachment.setOnClickListener {
                 viewModel.removeImage(path)
             }

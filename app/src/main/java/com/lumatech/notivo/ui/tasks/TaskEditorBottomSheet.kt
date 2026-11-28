@@ -13,6 +13,7 @@ import com.lumatech.notivo.R
 import com.lumatech.notivo.databinding.BottomSheetTaskEditorBinding
 import com.lumatech.notivo.domain.model.Task
 import com.lumatech.notivo.domain.model.TaskPriority
+import com.lumatech.notivo.ui.common.applyNotivoSheetStyle
 import com.lumatech.notivo.util.DateUtils
 
 /**
@@ -32,6 +33,11 @@ class TaskEditorBottomSheet : BottomSheetDialogFragment() {
     ): View {
         _binding = BottomSheetTaskEditorBinding.inflate(inflater, container, false)
         return binding.root
+    }
+
+    override fun onStart() {
+        super.onStart()
+        applyNotivoSheetStyle(binding.root)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

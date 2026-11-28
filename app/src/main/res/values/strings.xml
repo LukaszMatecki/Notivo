@@ -131,7 +131,7 @@
     <string name="dashboard_stat_tasks">zadań</string>
     <string name="dashboard_stat_locked">prywatnych</string>
     <string name="dashboard_upcoming_tasks">Nadchodzące zadania</string>
-    <string name="dashboard_see_all">Zobacz wszystkie →</string>
+    <string name="dashboard_see_all">Zobacz wszystkie</string>
     <string name="dashboard_recent_notes">Ostatnie notatki</string>
     <string name="dashboard_folders">Foldery</string>
     <string name="dashboard_no_upcoming_tasks">Brak zaplanowanych zadań. Dodaj nowe, aby zachować rytm dnia.</string>

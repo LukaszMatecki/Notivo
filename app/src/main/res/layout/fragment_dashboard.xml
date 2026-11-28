@@ -180,13 +180,19 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/dashboard_see_all"
-                    android:textColor="@color/notivo_primary_dark" />
+                    android:textColor="@color/notivo_primary_dark"
+                    app:icon="@drawable/ic_chevron_right"
+                    app:iconGravity="textEnd"
+                    app:iconPadding="2dp"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/notivo_primary_dark" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/dashboardUpcomingTasksList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp" />
 
@@ -224,7 +230,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/dashboard_see_all"
-                    android:textColor="@color/notivo_primary_dark" />
+                    android:textColor="@color/notivo_primary_dark"
+                    app:icon="@drawable/ic_chevron_right"
+                    app:iconGravity="textEnd"
+                    app:iconPadding="2dp"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/notivo_primary_dark" />
             </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView

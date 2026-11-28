@@ -33,7 +33,7 @@
             app:layout_constraintBottom_toBottomOf="@id/tvNotesTitle"
             app:layout_constraintEnd_toStartOf="@id/btnSettings"
             app:layout_constraintTop_toTopOf="@id/tvNotesTitle"
-            app:srcCompat="@drawable/ic_folder"
+            app:srcCompat="@drawable/folder_icon"
             app:tint="?attr/colorOnSurface" />
 
         <ImageButton
@@ -104,14 +104,14 @@
             android:id="@+id/chipsScrollView"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:clipToPadding="false"
             android:paddingHorizontal="16dp"
             android:scrollbars="none"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/searchBarContainer"
-            app:layout_goneMarginTop="14dp">
+            app:layout_goneMarginTop="12dp">
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroupFilters"

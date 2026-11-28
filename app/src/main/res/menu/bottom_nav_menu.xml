@@ -10,6 +10,6 @@
         android:title="@string/nav_tasks" />
     <item
         android:id="@+id/dashboardFragment"
-        android:icon="@drawable/ic_dashboard"
+        android:icon="@drawable/home_icon"
         android:title="@string/nav_dashboard" />
 </menu>

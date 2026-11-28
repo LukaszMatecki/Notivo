@@ -93,7 +93,6 @@ class BiometricHelper(
         val prompt = promptFactory(executor, callback)
         try {
             if (strongAvailable) {
-                // CryptoObject requires BIOMETRIC_STRONG exclusively (cannot be combined with BIOMETRIC_WEAK)
                 val promptInfo = BiometricPrompt.PromptInfo.Builder()
                     .setTitle(title)
                     .setSubtitle(subtitle)

@@ -10,16 +10,19 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.ImageView
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.setFragmentResult
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.color.MaterialColors
 import com.lumatech.notivo.R
 import com.lumatech.notivo.databinding.BottomSheetColorPickerBinding
+import com.lumatech.notivo.ui.common.applyNotivoSheetStyle
+import com.lumatech.notivo.ui.common.performConfirmHaptic
 import com.lumatech.notivo.ui.common.styleColorSwatch
 import com.lumatech.notivo.util.NoteColorPalette
 
 /**
- * Bottom sheet displaying expanded pastel note background themes with framed circular swatches.
+ * Bottom sheet displaying expanded pastel note background themes with borderless circular swatches.
  */
 class ColorPickerBottomSheet : BottomSheetDialogFragment() {
 
@@ -35,22 +38,25 @@ class ColorPickerBottomSheet : BottomSheetDialogFragment() {
         return binding.root
     }
 
+    override fun onStart() {
+        super.onStart()
+        applyNotivoSheetStyle(binding.root)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         val currentHex = arguments?.getString(ARG_CURRENT_COLOR)
         val density = resources.displayMetrics.density
-        val sizePx = (48 * density).toInt()
-        val verticalMarginPx = (10 * density).toInt()
-        val paddingPx = (12 * density).toInt()
+        val sizePx = (50 * density).toInt()
+        val verticalMarginPx = (8 * density).toInt()
+        val paddingPx = (13 * density).toInt()
 
-        val iconContrastColor = MaterialColors.getColor(
-            view,
-            com.google.android.material.R.attr.colorOnSurface
-        )
+        val darkIcon = ContextCompat.getColor(requireContext(), R.color.notivo_on_primary_container)
+        val lightIcon = Color.WHITE
 
         NoteColorPalette.options.forEachIndexed { index, option ->
-            val resolvedColor = NoteColorPalette.resolveBackgroundColor(requireContext(), option.lightHex)
+            val swatchDisplayColor = NoteColorPalette.resolveBackgroundColor(requireContext(), option.lightHex)
                 ?: Color.WHITE
             val isSelected = (currentHex == null && index == 0) ||
                 option.lightHex.equals(currentHex, ignoreCase = true)
@@ -66,14 +72,20 @@ class ColorPickerBottomSheet : BottomSheetDialogFragment() {
 
             val swatch = ImageView(requireContext()).apply {
                 layoutParams = FrameLayout.LayoutParams(sizePx, sizePx, Gravity.CENTER)
-                styleColorSwatch(resolvedColor)
+                styleColorSwatch(fillColor = swatchDisplayColor)
                 setPadding(paddingPx, paddingPx, paddingPx, paddingPx)
                 contentDescription = option.name
                 if (isSelected) {
+                    val iconColor = if (ColorUtils.calculateLuminance(swatchDisplayColor) >= 0.45) {
+                        darkIcon
+                    } else {
+                        lightIcon
+                    }
                     setImageResource(R.drawable.ic_check)
-                    imageTintList = ColorStateList.valueOf(iconContrastColor)
+                    imageTintList = ColorStateList.valueOf(iconColor)
                 }
                 setOnClickListener {
+                    it.performConfirmHaptic()
                     val chosenHex = if (index == 0) null else option.lightHex
                     setFragmentResult(
                         REQ_COLOR_PICKED,

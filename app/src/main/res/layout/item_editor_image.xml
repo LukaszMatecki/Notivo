@@ -16,9 +16,10 @@
         <ImageView
             android:id="@+id/ivEditorAttachment"
             android:layout_width="match_parent"
-            android:layout_height="220dp"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
             android:contentDescription="@string/editor_action_image"
-            android:scaleType="centerCrop" />
+            android:scaleType="fitCenter" />
 
         <ImageButton
             android:id="@+id/btnRemoveAttachment"

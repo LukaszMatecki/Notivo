@@ -8,6 +8,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.FontRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.lumatech.notivo.R
@@ -47,6 +48,7 @@ object NotivoOptionSheet {
         val normalTitleColor = ContextCompat.getColor(context, R.color.notivo_on_surface)
         val normalVariantColor = ContextCompat.getColor(context, R.color.notivo_on_surface_variant)
         val errorColor = ContextCompat.getColor(context, R.color.notivo_error)
+        val destructiveBg = ColorUtils.setAlphaComponent(errorColor, 22)
 
         options.forEach { item ->
             val row = ItemOptionSheetBinding.inflate(inflater, sheetBinding.llOptionsContainer, false)
@@ -61,9 +63,13 @@ object NotivoOptionSheet {
                 item.isSelected -> selectedContent
                 else -> normalTitleColor
             }
-            row.cardOptionItem.setCardBackgroundColor(
-                if (item.isSelected) selectedContainer else surfaceColor
-            )
+            val backgroundColor = when {
+                item.isDestructive -> destructiveBg
+                item.isSelected -> selectedContainer
+                else -> surfaceColor
+            }
+            row.cardOptionItem.setCardBackgroundColor(backgroundColor)
+            row.cardOptionItem.strokeWidth = 0
             row.tvOptionTitle.setTextColor(contentColor)
             row.tvOptionSubtitle.setTextColor(
                 if (item.isSelected) selectedContent else normalVariantColor
@@ -83,6 +89,7 @@ object NotivoOptionSheet {
             row.ivOptionCheck.imageTintList = ColorStateList.valueOf(selectedContent)
 
             row.cardOptionItem.setOnClickListener {
+                it.performConfirmHaptic()
                 dialog.dismiss()
                 onSelected(item)
             }
@@ -90,6 +97,7 @@ object NotivoOptionSheet {
         }
 
         dialog.setContentView(sheetBinding.root)
+        dialog.applyNotivoSheetStyle(sheetBinding.root)
         dialog.show()
     }
 

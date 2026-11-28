@@ -32,7 +32,7 @@
                 android:layout_height="28dp"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
-                app:srcCompat="@drawable/ic_folder"
+                app:srcCompat="@drawable/folder_fill_icon"
                 app:tint="@color/white" />
 
             <ImageView

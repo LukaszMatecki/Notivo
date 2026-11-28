@@ -1,5 +1,6 @@
 package com.lumatech.notivo.ui.settings
 
+import android.animation.Animator
 import android.os.Bundle
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,11 +15,16 @@ import com.lumatech.notivo.domain.model.AppFontFamily
 import com.lumatech.notivo.domain.model.NoteLayoutMode
 import com.lumatech.notivo.domain.model.SortOrder
 import com.lumatech.notivo.domain.model.ThemeMode
+import com.lumatech.notivo.ui.common.ARG_REVEAL_CENTER_X
+import com.lumatech.notivo.ui.common.ARG_REVEAL_CENTER_Y
+import com.lumatech.notivo.ui.common.ARG_REVEAL_START_RADIUS
 import com.lumatech.notivo.ui.common.BindingFragment
+import com.lumatech.notivo.ui.common.NotivoAnimations
 import com.lumatech.notivo.ui.common.NotivoConfirmDialog
 import com.lumatech.notivo.ui.common.NotivoOptionSheet
 import com.lumatech.notivo.ui.common.NotivoSnackbarHelper
 import com.lumatech.notivo.ui.common.NotivoViewModelFactory
+import com.lumatech.notivo.ui.common.applyNotivoSheetStyle
 import com.lumatech.notivo.ui.common.collectWithLifecycle
 import com.lumatech.notivo.ui.common.navigateSafely
 import com.lumatech.notivo.ui.common.serviceLocator
@@ -36,6 +42,7 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
 
     private var pendingExportJson: String? = null
     private var suppressSwitchCallbacks = false
+    private var revealAnimator: Animator? = null
 
     private val createJsonDocumentLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -93,6 +100,46 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
 
         setupClickListeners()
         observeViewModel()
+        startSettingsRevealIfNeeded(savedInstanceState)
+    }
+
+    private fun startSettingsRevealIfNeeded(savedInstanceState: Bundle?) {
+        if (savedInstanceState != null) return
+        val args = arguments ?: return
+        if (!args.containsKey(ARG_REVEAL_CENTER_X) || !args.containsKey(ARG_REVEAL_CENTER_Y)) return
+
+        val centerX = args.getInt(ARG_REVEAL_CENTER_X)
+        val centerY = args.getInt(ARG_REVEAL_CENTER_Y)
+        val startRadius = args.getFloat(ARG_REVEAL_START_RADIUS, 0f)
+        args.remove(ARG_REVEAL_CENTER_X)
+        args.remove(ARG_REVEAL_CENTER_Y)
+        args.remove(ARG_REVEAL_START_RADIUS)
+
+        NotivoAnimations.playSettingsReveal(
+            rootView = binding.settingsRoot,
+            toolbar = binding.settingsToolbar,
+            sectionsContainer = binding.settingsContentContainer,
+            revealCenterX = centerX,
+            revealCenterY = centerY,
+            startRadius = startRadius
+        ) { animator ->
+            if (isAdded && view != null) {
+                revealAnimator = animator
+            } else {
+                animator.cancel()
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        revealAnimator?.cancel()
+        revealAnimator = null
+        binding.settingsRoot.animate().cancel()
+        binding.settingsToolbar.animate().cancel()
+        for (i in 0 until binding.settingsContentContainer.childCount) {
+            binding.settingsContentContainer.getChildAt(i).animate().cancel()
+        }
+        super.onDestroyView()
     }
 
     override fun onResume() {
@@ -303,31 +350,71 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
         val sheetBinding = com.lumatech.notivo.databinding.BottomSheetLayoutModeBinding.inflate(layoutInflater)
         dialog.setContentView(sheetBinding.root)
 
+        val selectedContainer = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_primary_container)
+        val selectedContent = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_on_primary_container)
+        val normalContainer = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_surface)
+        val frameContainer = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_surface_container)
+        val blockNeutral = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_surface_container_high)
+        val normalTitleColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_on_surface)
+        val normalDescColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_on_surface_variant)
+        val primaryColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_primary)
+        val accentBlock = androidx.core.graphics.ColorUtils.blendARGB(blockNeutral, primaryColor, 0.28f)
+
+        fun stylePreviewCard(
+            selected: Boolean,
+            outerCard: com.google.android.material.card.MaterialCardView,
+            frameCard: com.google.android.material.card.MaterialCardView,
+            headerPill: View,
+            featuredBlock: View,
+            otherBlocks: List<View>,
+            titleView: android.widget.TextView,
+            statusView: android.widget.TextView
+        ) {
+            outerCard.setCardBackgroundColor(if (selected) selectedContainer else normalContainer)
+            outerCard.strokeWidth = 0
+            frameCard.setCardBackgroundColor(frameContainer)
+            frameCard.strokeWidth = 0
+            headerPill.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                if (selected) primaryColor else normalDescColor
+            )
+            featuredBlock.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                if (selected) accentBlock else blockNeutral
+            )
+            otherBlocks.forEach { block ->
+                block.backgroundTintList = android.content.res.ColorStateList.valueOf(blockNeutral)
+            }
+            titleView.setTextColor(if (selected) selectedContent else normalTitleColor)
+            statusView.setTextColor(if (selected) selectedContent else normalDescColor)
+        }
+
         fun updateCardStyles(selectedMode: NoteLayoutMode) {
-            val selectedContainer = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_primary_container)
-            val selectedContent = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_on_primary_container)
-            val normalContainer = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_surface)
-            val normalTitleColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_on_surface)
-            val normalDescColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_on_surface_variant)
-            val primaryColor = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.notivo_primary)
-            val density = resources.displayMetrics.density
-            val strokePx = (2f * density).toInt()
-
-            val isGrid = selectedMode == NoteLayoutMode.GRID
-            sheetBinding.cardLayoutGrid.setCardBackgroundColor(if (isGrid) selectedContainer else normalContainer)
-            sheetBinding.cardLayoutGrid.strokeWidth = if (isGrid) strokePx else 0
-            sheetBinding.cardLayoutGrid.strokeColor = primaryColor
-            sheetBinding.ivGridIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (isGrid) selectedContent else normalTitleColor)
-            sheetBinding.tvGridTitle.setTextColor(if (isGrid) selectedContent else normalTitleColor)
-            sheetBinding.tvGridStatus.setTextColor(if (isGrid) selectedContent else normalDescColor)
-
-            val isList = selectedMode == NoteLayoutMode.LIST
-            sheetBinding.cardLayoutList.setCardBackgroundColor(if (isList) selectedContainer else normalContainer)
-            sheetBinding.cardLayoutList.strokeWidth = if (isList) strokePx else 0
-            sheetBinding.cardLayoutList.strokeColor = primaryColor
-            sheetBinding.ivListIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (isList) selectedContent else normalTitleColor)
-            sheetBinding.tvListTitle.setTextColor(if (isList) selectedContent else normalTitleColor)
-            sheetBinding.tvListStatus.setTextColor(if (isList) selectedContent else normalDescColor)
+            stylePreviewCard(
+                selected = selectedMode == NoteLayoutMode.GRID,
+                outerCard = sheetBinding.cardLayoutGrid,
+                frameCard = sheetBinding.previewGridFrame,
+                headerPill = sheetBinding.previewGridHeaderPill,
+                featuredBlock = sheetBinding.previewGridBlock1,
+                otherBlocks = listOf(
+                    sheetBinding.previewGridBlock2,
+                    sheetBinding.previewGridBlock3,
+                    sheetBinding.previewGridBlock4
+                ),
+                titleView = sheetBinding.tvGridTitle,
+                statusView = sheetBinding.tvGridStatus
+            )
+            stylePreviewCard(
+                selected = selectedMode == NoteLayoutMode.LIST,
+                outerCard = sheetBinding.cardLayoutList,
+                frameCard = sheetBinding.previewListFrame,
+                headerPill = sheetBinding.previewListHeaderPill,
+                featuredBlock = sheetBinding.previewListRow1,
+                otherBlocks = listOf(
+                    sheetBinding.previewListRow2,
+                    sheetBinding.previewListRow3
+                ),
+                titleView = sheetBinding.tvListTitle,
+                statusView = sheetBinding.tvListStatus
+            )
         }
 
         updateCardStyles(current)
@@ -346,6 +433,7 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
             sheetBinding.root.postDelayed({ dialog.dismiss() }, 180)
         }
 
+        dialog.applyNotivoSheetStyle(sheetBinding.root)
         dialog.show()
     }
 

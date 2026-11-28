@@ -24,7 +24,7 @@
             android:layout_height="48dp"
             android:background="@drawable/bg_toolbar_ripple"
             android:contentDescription="@string/action_back"
-            app:srcCompat="@drawable/ic_arrow_back"
+            app:srcCompat="@drawable/ic_chevron_left"
             app:tint="?attr/colorOnSurface" />
 
         <View
@@ -38,7 +38,7 @@
             android:layout_height="48dp"
             android:background="@drawable/bg_toolbar_ripple"
             android:contentDescription="@string/editor_action_folder"
-            app:srcCompat="@drawable/ic_folder"
+            app:srcCompat="@drawable/folder_icon"
             app:tint="?attr/colorOnSurface" />
 
         <ImageButton
@@ -88,43 +88,14 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="22dp"
-            android:paddingTop="6dp"
+            android:paddingTop="8dp"
             android:paddingBottom="24dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tvEditorDate"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textAppearance="?attr/textAppearanceNotivoMetaLight"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    tools:text="Wtorek, 10 listopada 2026 · 16:22" />
-
-                <TextView
-                    android:id="@+id/tvEditorFolderBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_summary_stat"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="3dp"
-                    android:textAppearance="?attr/textAppearanceLabelSmall"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:visibility="gone"
-                    tools:text="Studia"
-                    tools:visibility="visible" />
-            </LinearLayout>
 
             <EditText
                 android:id="@+id/etNoteTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="2dp"
                 android:background="@null"
                 android:hint="@string/editor_title_hint"
                 android:imeOptions="actionNext"
@@ -133,6 +104,16 @@
                 android:textAppearance="?attr/textAppearanceNotivoTitleLarge"
                 android:textColorHint="?attr/colorOnSurfaceVariant"
                 android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/tvEditorDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:alpha="0.62"
+                android:textAppearance="?attr/textAppearanceNotivoMetaLight"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Wtorek, 10 listopada 2026 · 16:22" />
 
             <LinearLayout
                 android:id="@+id/editorImagesContainer"

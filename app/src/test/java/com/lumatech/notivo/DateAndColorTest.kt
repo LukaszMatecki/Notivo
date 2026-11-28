@@ -32,6 +32,26 @@ class DateAndColorTest {
     }
 
     @Test
+    fun `NoteColorPalette dark accents stay vibrant while keeping readable contrast`() {
+        val textLuminance = 0.83
+        NoteColorPalette.options.drop(1).forEach { option ->
+            val rgb = option.darkHex.removePrefix("#").toInt(16)
+            val r = (rgb shr 16) and 0xFF
+            val g = (rgb shr 8) and 0xFF
+            val b = rgb and 0xFF
+            val chroma = maxOf(r, g, b) - minOf(r, g, b)
+            assertTrue("Expected rich chroma for ${option.name} (${option.darkHex}), was $chroma", chroma >= 48)
+            fun linear(channel: Int): Double {
+                val c = channel / 255.0
+                return if (c <= 0.03928) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+            }
+            val bgLuminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+            val contrast = (textLuminance + 0.05) / (bgLuminance + 0.05)
+            assertTrue("Expected readable contrast >= 5.5 for ${option.name}, was $contrast", contrast >= 5.5)
+        }
+    }
+
+    @Test
     fun `DateUtils detects overdue and today timestamps accurately`() {
         val startToday = DateUtils.startOfTodayMillis()
         val endToday = DateUtils.endOfTodayMillis()

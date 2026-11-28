@@ -17,8 +17,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.navigation.NavController
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.color.MaterialColors
 import com.lumatech.notivo.NotivoApplication
 import com.lumatech.notivo.R
@@ -26,6 +26,7 @@ import com.lumatech.notivo.databinding.ActivityMainBinding
 import com.lumatech.notivo.domain.model.AppFontFamily
 import com.lumatech.notivo.ui.common.ExpandableFabView
 import com.lumatech.notivo.ui.common.NotivoSnackbarHelper
+import com.lumatech.notivo.ui.common.areAnimationsEnabled
 import com.lumatech.notivo.util.NoteColorPalette
 
 /**
@@ -37,11 +38,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navController: NavController
     private var lastBackPressTimeMillis: Long = 0L
 
-    private val topLevelDestinations = setOf(
+    private val topLevelTabOrder = listOf(
         R.id.noteListFragment,
         R.id.taskListFragment,
         R.id.dashboardFragment
     )
+    private val topLevelDestinations = topLevelTabOrder.toSet()
 
     private val topLevelBackCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
@@ -85,7 +87,8 @@ class MainActivity : AppCompatActivity() {
         val navHostFragment = supportFragmentManager
             .findFragmentById(R.id.navHostFragment) as NavHostFragment
         navController = navHostFragment.navController
-        binding.bottomNavigation.setupWithNavController(navController)
+        setupBottomNavigation()
+        setupTabSwipeContainer()
 
         setupWindowInsets()
         observeDestinationChanges()
@@ -136,10 +139,48 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupBottomNavigation() {
+        binding.bottomNavigation.setOnItemSelectedListener { item ->
+            if (item.itemId in topLevelDestinations) {
+                navigateToTopLevelTab(item.itemId)
+                true
+            } else {
+                false
+            }
+        }
+        binding.bottomNavigation.setOnItemReselectedListener { }
+    }
+
+    private fun setupTabSwipeContainer() {
+        binding.tabSwipeContainer.apply {
+            isSwipeEnabled = {
+                navController.currentDestination?.id in topLevelDestinations &&
+                    findExpandedFab(binding.navHostFragment) == null
+            }
+            currentTabIndexProvider = {
+                val currentId = navController.currentDestination?.id
+                topLevelTabOrder.indexOf(currentId).coerceAtLeast(0)
+            }
+            tabCountProvider = { topLevelTabOrder.size }
+            onSwipeToTab = { targetIndex ->
+                topLevelTabOrder.getOrNull(targetIndex)?.let { destinationId ->
+                    navigateToTopLevelTab(destinationId)
+                }
+            }
+        }
+    }
+
     private fun observeDestinationChanges() {
         navController.addOnDestinationChangedListener { _, destination, _ ->
             val showBottomNav = destination.id in topLevelDestinations
             binding.bottomNavigation.visibility = if (showBottomNav) View.VISIBLE else View.GONE
+            if (showBottomNav) {
+                binding.bottomNavigation.menu.findItem(destination.id)?.isChecked = true
+            } else {
+                binding.navHostFragment.animate().cancel()
+                binding.navHostFragment.translationX = 0f
+                binding.navHostFragment.alpha = 1f
+            }
             topLevelBackCallback.isEnabled = showBottomNav
             if (destination.id != R.id.noteEditorFragment) {
                 setSystemBarSurfaceColor(null)
@@ -195,9 +236,35 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun switchBottomTab(@IdRes destinationId: Int) {
-        if (binding.bottomNavigation.selectedItemId != destinationId) {
-            binding.bottomNavigation.selectedItemId = destinationId
-        }
+        navigateToTopLevelTab(destinationId)
+    }
+
+    private fun navigateToTopLevelTab(@IdRes destinationId: Int) {
+        val currentId = navController.currentDestination?.id
+        if (currentId == destinationId) return
+
+        val oldIndex = topLevelTabOrder.indexOf(currentId)
+        val newIndex = topLevelTabOrder.indexOf(destinationId)
+        val useSlide = oldIndex >= 0 && newIndex >= 0 && areAnimationsEnabled()
+
+        val options = NavOptions.Builder()
+            .setLaunchSingleTop(true)
+            .setRestoreState(true)
+            .setPopUpTo(navController.graph.startDestinationId, inclusive = false, saveState = true)
+            .apply {
+                if (useSlide) {
+                    if (newIndex > oldIndex) {
+                        setEnterAnim(R.anim.notivo_tab_enter_from_right)
+                        setExitAnim(R.anim.notivo_tab_exit_to_left)
+                    } else {
+                        setEnterAnim(R.anim.notivo_tab_enter_from_left)
+                        setExitAnim(R.anim.notivo_tab_exit_to_right)
+                    }
+                }
+            }
+            .build()
+
+        runCatching { navController.navigate(destinationId, null, options) }
     }
 
     fun setScreenSecurity(secure: Boolean) {

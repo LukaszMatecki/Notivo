@@ -16,18 +16,18 @@ object NoteColorPalette {
     )
 
     val options: List<ColorOption> = listOf(
-        ColorOption("Biel", "#FFFFFF", "#201F24"),
-        ColorOption("Masłowy", "#FFF8E1", "#3E3520"),
-        ColorOption("Miodowy", "#FFECB3", "#423118"),
-        ColorOption("Brzoskwiniowy", "#FBE9E7", "#3E2A20"),
-        ColorOption("Łososiowy", "#FFEBEE", "#3E2023"),
-        ColorOption("Różany", "#FCE4EC", "#3B1E2E"),
-        ColorOption("Lawendowy", "#F3E5F5", "#2E1F3E"),
-        ColorOption("Indygo", "#E8EAF6", "#22253E"),
-        ColorOption("Błękitny", "#E3F2FD", "#1A2E3E"),
-        ColorOption("Turkusowy", "#E0F2F1", "#183534"),
-        ColorOption("Miętowy", "#E8F5E9", "#1B3320"),
-        ColorOption("Piaskowy", "#EFEBE9", "#2F2B2A")
+        ColorOption("Biel", "#FFFFFF", "#1C1B21"),
+        ColorOption("Masłowy", "#FFF8E1", "#6E5405"),
+        ColorOption("Miodowy", "#FFECB3", "#824A05"),
+        ColorOption("Brzoskwiniowy", "#FBE9E7", "#9C3616"),
+        ColorOption("Łososiowy", "#FFEBEE", "#A32136"),
+        ColorOption("Różany", "#FCE4EC", "#942068"),
+        ColorOption("Lawendowy", "#F3E5F5", "#6E24A8"),
+        ColorOption("Indygo", "#E8EAF6", "#2B3DB5"),
+        ColorOption("Błękitny", "#E3F2FD", "#0E5B9E"),
+        ColorOption("Turkusowy", "#E0F2F1", "#09635E"),
+        ColorOption("Miętowy", "#E8F5E9", "#116332"),
+        ColorOption("Piaskowy", "#EFEBE9", "#6B4B36")
     )
 
     @ColorInt

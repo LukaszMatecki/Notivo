@@ -17,6 +17,7 @@ import com.lumatech.notivo.databinding.ItemTaskSectionHeaderBinding
 import com.lumatech.notivo.domain.model.FontSizeOption
 import com.lumatech.notivo.domain.model.Task
 import com.lumatech.notivo.domain.model.TaskPriority
+import com.lumatech.notivo.ui.common.NotivoAnimations
 import com.lumatech.notivo.ui.common.colorRes
 import com.lumatech.notivo.ui.common.performConfirmHaptic
 import com.lumatech.notivo.ui.common.performHapticSafe
@@ -35,12 +36,26 @@ class TaskAdapter(
     private var fontScale: Float = FontSizeOption.MEDIUM.scaleFactor
     private val pendingToggleIds = mutableSetOf<Long>()
 
+    fun isAnimatingToggle(holder: RecyclerView.ViewHolder): Boolean {
+        val taskHolder = holder as? TaskViewHolder ?: return false
+        return taskHolder.boundTaskId in pendingToggleIds
+    }
+
     fun updateFontSize(option: FontSizeOption) {
         if (fontScale != option.scaleFactor) {
             fontScale = option.scaleFactor
             if (itemCount > 0) {
                 notifyItemRangeChanged(0, itemCount)
             }
+        }
+    }
+
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+        super.onViewRecycled(holder)
+        if (holder is TaskViewHolder) {
+            pendingToggleIds.remove(holder.boundTaskId)
+            holder.boundTaskId = RecyclerView.NO_ID
+            holder.clearAnimations()
         }
     }
 
@@ -83,16 +98,26 @@ class TaskAdapter(
         private val binding: ItemTaskRowBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(row: TaskListItem.TaskRow) {
-            val task = row.task
-            val context = binding.root.context
+        var boundTaskId: Long = RecyclerView.NO_ID
 
-            pendingToggleIds.remove(task.id)
-            binding.taskCardRoot.animate().cancel()
+        fun clearAnimations() {
+            binding.taskCardRoot.animate().setListener(null).cancel()
+            binding.tvTaskTitle.setStruck(false)
             binding.taskCardRoot.translationX = 0f
             binding.taskCardRoot.translationY = 0f
             binding.taskCardRoot.scaleX = 1f
             binding.taskCardRoot.scaleY = 1f
+            binding.taskCardRoot.isClickable = true
+            binding.cbTaskDone.isClickable = true
+        }
+
+        fun bind(row: TaskListItem.TaskRow) {
+            val task = row.task
+            val context = binding.root.context
+
+            boundTaskId = task.id
+            pendingToggleIds.remove(task.id)
+            clearAnimations()
             binding.cbTaskDone.setOnCheckedChangeListener(null)
             binding.cbTaskDone.isChecked = task.isCompleted
             binding.tvTaskTitle.text = task.title
@@ -131,13 +156,21 @@ class TaskAdapter(
 
             binding.cbTaskDone.setOnCheckedChangeListener { buttonView, isChecked ->
                 if (!pendingToggleIds.add(task.id)) return@setOnCheckedChangeListener
+                val slideOutRight = isChecked && !task.isArchived
+                binding.cbTaskDone.isClickable = false
+                binding.taskCardRoot.isClickable = false
                 buttonView.performConfirmHaptic()
-                binding.taskCardRoot.animate()
-                    .alpha(if (isChecked) 0.62f else 1f)
-                    .setDuration(220L)
-                    .start()
-                binding.tvTaskTitle.animateStrike(isChecked) {
+                NotivoAnimations.animateTaskCheckOff(
+                    cardView = binding.taskCardRoot,
+                    titleView = binding.tvTaskTitle,
+                    checked = isChecked,
+                    slideOutRight = slideOutRight
+                ) {
                     pendingToggleIds.remove(task.id)
+                    if (!slideOutRight) {
+                        binding.cbTaskDone.isClickable = true
+                        binding.taskCardRoot.isClickable = true
+                    }
                     onTaskToggle(task, isChecked)
                 }
             }
