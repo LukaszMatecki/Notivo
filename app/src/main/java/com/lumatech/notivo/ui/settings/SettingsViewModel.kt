@@ -7,7 +7,6 @@ import com.lumatech.notivo.data.security.KeySecurityLevel
 import com.lumatech.notivo.data.security.PinManager
 import com.lumatech.notivo.domain.model.AppFontFamily
 import com.lumatech.notivo.domain.model.AppPreferences
-import com.lumatech.notivo.domain.model.FontSizeOption
 import com.lumatech.notivo.domain.model.NoteLayoutMode
 import com.lumatech.notivo.domain.model.SortOrder
 import com.lumatech.notivo.domain.model.ThemeMode
@@ -70,10 +69,6 @@ class SettingsViewModel(
 
     fun updateFontFamily(family: AppFontFamily) {
         preferencesRepository.updatePreferences { it.copy(fontFamily = family) }
-    }
-
-    fun updateFontSize(option: FontSizeOption) {
-        preferencesRepository.updatePreferences { it.copy(fontSizeOption = option) }
     }
 
     fun updateSortOrder(order: SortOrder) {

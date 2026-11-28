@@ -11,7 +11,6 @@ import com.lumatech.notivo.NotivoApplication
 import com.lumatech.notivo.R
 import com.lumatech.notivo.databinding.FragmentSettingsBinding
 import com.lumatech.notivo.domain.model.AppFontFamily
-import com.lumatech.notivo.domain.model.FontSizeOption
 import com.lumatech.notivo.domain.model.NoteLayoutMode
 import com.lumatech.notivo.domain.model.SortOrder
 import com.lumatech.notivo.domain.model.ThemeMode
@@ -103,7 +102,6 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
 
     private fun setupClickListeners() {
         binding.rowFontFamily.setOnClickListener { showFontFamilySheet() }
-        binding.rowFontSize.setOnClickListener { showFontSizeSheet() }
         binding.rowSortOrder.setOnClickListener { showSortOrderSheet() }
         binding.rowLayoutMode.setOnClickListener { showLayoutModeSheet() }
         binding.rowThemeMode.setOnClickListener { showThemeSheet() }
@@ -174,18 +172,8 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
             binding.tvValueFontFamily.setText(
                 when (prefs.fontFamily) {
                     AppFontFamily.MISANS -> R.string.font_family_misans
-                    AppFontFamily.OUTFIT -> R.string.font_family_outfit
-                    AppFontFamily.PLUS_JAKARTA_SANS -> R.string.font_family_jakarta
-                    AppFontFamily.POPPINS -> R.string.font_family_poppins
-                    AppFontFamily.LATO -> R.string.font_family_lato
                     AppFontFamily.SYSTEM -> R.string.font_family_system
-                }
-            )
-            binding.tvValueFontSize.setText(
-                when (prefs.fontSizeOption) {
-                    FontSizeOption.SMALL -> R.string.font_small
-                    FontSizeOption.MEDIUM -> R.string.font_medium
-                    FontSizeOption.LARGE -> R.string.font_large
+                    AppFontFamily.OUTFIT -> R.string.font_family_outfit
                 }
             )
             binding.tvValueSortOrder.setText(
@@ -257,30 +245,15 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
                     R.string.font_family_misans_desc,
                     R.font.misans
                 )
-                AppFontFamily.OUTFIT -> Triple(
-                    R.string.font_family_outfit,
-                    R.string.font_family_outfit_desc,
-                    R.font.outfit_semibold
-                )
-                AppFontFamily.PLUS_JAKARTA_SANS -> Triple(
-                    R.string.font_family_jakarta,
-                    R.string.font_family_jakarta_desc,
-                    R.font.jakarta_semibold
-                )
-                AppFontFamily.POPPINS -> Triple(
-                    R.string.font_family_poppins,
-                    R.string.font_family_poppins_desc,
-                    R.font.poppins_semibold
-                )
-                AppFontFamily.LATO -> Triple(
-                    R.string.font_family_lato,
-                    R.string.font_family_lato_desc,
-                    R.font.lato_bold
-                )
                 AppFontFamily.SYSTEM -> Triple(
                     R.string.font_family_system,
                     R.string.font_family_system_desc,
                     0
+                )
+                AppFontFamily.OUTFIT -> Triple(
+                    R.string.font_family_outfit,
+                    R.string.font_family_outfit_desc,
+                    R.font.outfit_semibold
                 )
             }
             NotivoOptionSheet.OptionItem(
@@ -303,20 +276,6 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
                 requireActivity().recreate()
             }
         }
-    }
-
-    private fun showFontSizeSheet() {
-        val current = viewModel.uiState.value.preferences.fontSizeOption
-        val entries = FontSizeOption.entries
-        val labelRes = listOf(R.string.font_small, R.string.font_medium, R.string.font_large)
-        showEnumOptionSheet(
-            titleRes = R.string.settings_font_size,
-            entries = entries,
-            current = current,
-            labels = labelRes.map { getString(it) },
-            iconRes = R.drawable.ic_font,
-            onChosen = viewModel::updateFontSize
-        )
     }
 
     private fun showSortOrderSheet() {

@@ -95,11 +95,8 @@ class MainActivity : AppCompatActivity() {
     private fun applyFontOverlay(fontFamily: AppFontFamily) {
         val overlayRes = when (fontFamily) {
             AppFontFamily.MISANS -> R.style.ThemeOverlay_Notivo_Font_MiSans
-            AppFontFamily.OUTFIT -> R.style.ThemeOverlay_Notivo_Font_Outfit
-            AppFontFamily.PLUS_JAKARTA_SANS -> R.style.ThemeOverlay_Notivo_Font_Jakarta
-            AppFontFamily.POPPINS -> R.style.ThemeOverlay_Notivo_Font_Poppins
-            AppFontFamily.LATO -> R.style.ThemeOverlay_Notivo_Font_Lato
             AppFontFamily.SYSTEM -> R.style.ThemeOverlay_Notivo_Font_System
+            AppFontFamily.OUTFIT -> R.style.ThemeOverlay_Notivo_Font_Outfit
         }
         theme.applyStyle(overlayRes, true)
     }

@@ -41,11 +41,8 @@ enum class FontSizeOption(val scaleFactor: Float) {
  */
 enum class AppFontFamily {
     MISANS,
-    OUTFIT,
-    PLUS_JAKARTA_SANS,
-    POPPINS,
-    LATO,
-    SYSTEM
+    SYSTEM,
+    OUTFIT
 }
 
 /**

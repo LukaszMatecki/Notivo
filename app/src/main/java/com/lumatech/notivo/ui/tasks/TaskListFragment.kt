@@ -1,5 +1,6 @@
 package com.lumatech.notivo.ui.tasks
 
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -7,6 +8,7 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.setFragmentResultListener
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -16,6 +18,7 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
 import com.lumatech.notivo.R
 import com.lumatech.notivo.databinding.FragmentTaskListBinding
+import com.lumatech.notivo.domain.model.AppFontFamily
 import com.lumatech.notivo.domain.model.Task
 import com.lumatech.notivo.domain.model.TaskPriority
 import com.lumatech.notivo.ui.common.BindingFragment
@@ -102,6 +105,7 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
     }
 
     private fun setupTabSwitcher() {
+        applyTabChipTypeface()
         binding.tabTasksActive.setOnClickListener {
             it.performHapticSafe(HapticFeedbackConstants.KEYBOARD_TAP)
             viewModel.onTabSelected(TaskViewTab.ACTIVE)
@@ -112,6 +116,20 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
         }
         binding.taskTabInnerContainer.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             positionTabIndicator(currentTab, animate = false)
+        }
+    }
+
+    /** Matches filter Chip weight in notes when custom XML font families lack true bold faces. */
+    private fun applyTabChipTypeface() {
+        val context = requireContext()
+        val fontFamily = serviceLocator.preferencesRepository.getCurrentPreferences().fontFamily
+        val (typeface, style) = when (fontFamily) {
+            AppFontFamily.MISANS -> ResourcesCompat.getFont(context, R.font.misans) to Typeface.BOLD
+            AppFontFamily.SYSTEM -> Typeface.create("sans-serif-medium", Typeface.NORMAL) to Typeface.NORMAL
+            AppFontFamily.OUTFIT -> ResourcesCompat.getFont(context, R.font.outfit_semibold) to Typeface.NORMAL
+        }
+        tabViews().forEach { (_, textView) ->
+            textView.setTypeface(typeface, style)
         }
     }
 
