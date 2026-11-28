@@ -9,7 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateInterpolator
-import android.view.animation.DecelerateInterpolator
+import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -129,8 +129,8 @@ object NotivoSnackbarHelper {
                 .translationY(0f)
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(220L)
-                .setInterpolator(DecelerateInterpolator())
+                .setDuration(320L)
+                .setInterpolator(PathInterpolator(0.25f, 0.1f, 0.25f, 1f))
                 .start()
         }
 
@@ -189,11 +189,11 @@ object NotivoSnackbarHelper {
         card.radius = startHeight / 2f
 
         val fadeOutContent = ObjectAnimator.ofFloat(contentRow, View.ALPHA, 1f, 0f).apply {
-            duration = 120L
+            duration = 180L
         }
 
         val collapseToCircle = ValueAnimator.ofInt(startWidth, targetCircleSize).apply {
-            duration = 230L
+            duration = 310L
             interpolator = FastOutSlowInInterpolator()
             addUpdateListener { anim ->
                 val currentWidth = anim.animatedValue as Int
@@ -204,8 +204,8 @@ object NotivoSnackbarHelper {
 
         val targetOffset = if (slideUpOnExit) -36f * density else 44f * density
         val glideOut = AnimatorSet().apply {
-            startDelay = 150L
-            duration = 180L
+            startDelay = 190L
+            duration = 250L
             interpolator = AccelerateInterpolator()
             playTogether(
                 ObjectAnimator.ofFloat(card, View.TRANSLATION_Y, 0f, targetOffset),

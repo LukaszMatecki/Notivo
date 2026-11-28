@@ -24,6 +24,7 @@ import com.lumatech.notivo.ui.common.NotivoConfirmDialog
 import com.lumatech.notivo.ui.common.NotivoOptionSheet
 import com.lumatech.notivo.ui.common.NotivoSnackbarHelper
 import com.lumatech.notivo.ui.common.NotivoViewModelFactory
+import com.lumatech.notivo.ui.common.ThemeTransitionController
 import com.lumatech.notivo.ui.common.applyNotivoSheetStyle
 import com.lumatech.notivo.ui.common.collectWithLifecycle
 import com.lumatech.notivo.ui.common.navigateSafely
@@ -269,7 +270,7 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
                     createJsonDocumentLauncher.launch("notivo-notes-export.json")
                 }
                 is SettingsEvent.ThemeChanged -> {
-                    NotivoApplication.applyThemeMode(event.mode)
+                    NotivoApplication.applyThemeMode(requireContext(), event.mode)
                 }
                 is SettingsEvent.ShowMessage -> {
                     NotivoSnackbarHelper.show(
@@ -441,13 +442,31 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
         val current = viewModel.uiState.value.preferences.themeMode
         val entries = ThemeMode.entries
         val labelRes = listOf(R.string.theme_system, R.string.theme_light, R.string.theme_dark)
-        showEnumOptionSheet(
-            titleRes = R.string.settings_theme,
-            entries = entries,
-            current = current,
-            labels = labelRes.map { getString(it) },
-            onChosen = viewModel::updateThemeMode
-        )
+        val options = entries.mapIndexed { index, item ->
+            NotivoOptionSheet.OptionItem(
+                id = index,
+                title = getString(labelRes[index]),
+                isSelected = item == current
+            )
+        }
+        NotivoOptionSheet.show(
+            context = requireContext(),
+            title = getString(R.string.settings_theme),
+            options = options,
+            awaitDismissBeforeNotify = true
+        ) { selected ->
+            val chosen = entries[selected.id]
+            if (chosen == current || !isAdded || view == null) return@show
+            binding.root.post {
+                if (!isAdded || view == null) return@post
+                ThemeTransitionController.prepareReveal(
+                    activity = requireActivity(),
+                    anchorView = binding.rowThemeMode,
+                    targetMode = chosen
+                )
+                viewModel.updateThemeMode(chosen)
+            }
+        }
     }
 
     private fun <T> showEnumOptionSheet(

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.lumatech.notivo.ui.common.TabSwipeContainerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mainTabsPager"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/tabNotesContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/tabTasksContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/tabDashboardContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</com.lumatech.notivo.ui.common.TabSwipeContainerLayout>

@@ -73,7 +73,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceNotivoStatNumber"
-                                android:textColor="?attr/colorPrimary"
+                                android:textColor="@color/notivo_stat_box_number"
                                 tools:text="12" />
 
                             <TextView
@@ -82,7 +82,7 @@
                                 android:layout_marginTop="2dp"
                                 android:text="@string/dashboard_stat_notes"
                                 android:textAppearance="?attr/textAppearanceNotivoMetaLight"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
+                                android:textColor="@color/notivo_stat_box_label" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -101,7 +101,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceNotivoStatNumber"
-                                android:textColor="?attr/colorPrimary"
+                                android:textColor="@color/notivo_stat_box_number"
                                 tools:text="3" />
 
                             <TextView
@@ -110,7 +110,7 @@
                                 android:layout_marginTop="2dp"
                                 android:text="@string/dashboard_stat_tasks"
                                 android:textAppearance="?attr/textAppearanceNotivoMetaLight"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
+                                android:textColor="@color/notivo_stat_box_label" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -129,7 +129,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceNotivoStatNumber"
-                                android:textColor="?attr/colorPrimary"
+                                android:textColor="@color/notivo_stat_box_number"
                                 tools:text="4" />
 
                             <TextView
@@ -138,7 +138,7 @@
                                 android:layout_marginTop="2dp"
                                 android:text="@string/dashboard_stat_locked"
                                 android:textAppearance="?attr/textAppearanceNotivoMetaLight"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
+                                android:textColor="@color/notivo_stat_box_label" />
                         </LinearLayout>
 
                     </LinearLayout>
@@ -159,9 +159,10 @@
 
             <!-- Upcoming Tasks -->
             <LinearLayout
+                android:id="@+id/llUpcomingTasksHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="32dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="18dp">
@@ -192,6 +193,7 @@
                 android:id="@+id/dashboardUpcomingTasksList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
                 android:clipToPadding="false"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp" />
@@ -201,7 +203,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="18dp"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="10dp"
                 android:text="@string/dashboard_no_upcoming_tasks"
                 android:textAppearance="?attr/textAppearanceNotivoSubtitleLight"
                 android:textColor="?attr/colorOnSurfaceVariant"
@@ -209,9 +211,10 @@
 
             <!-- Recent Notes -->
             <LinearLayout
+                android:id="@+id/llRecentNotesHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="36dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="18dp">
@@ -242,7 +245,7 @@
                 android:id="@+id/rvRecentNotes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="8dp"
                 android:clipToPadding="false"
                 android:nestedScrollingEnabled="false"
                 android:overScrollMode="never"
@@ -253,7 +256,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="18dp"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="10dp"
                 android:text="@string/dashboard_no_recent_notes"
                 android:textAppearance="?attr/textAppearanceNotivoSubtitleLight"
                 android:textColor="?attr/colorOnSurfaceVariant"
@@ -261,10 +264,5 @@
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <com.lumatech.notivo.ui.common.ExpandableFabView
-        android:id="@+id/expandableFabDashboard"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
 
 </FrameLayout>

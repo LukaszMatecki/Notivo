@@ -12,7 +12,6 @@ import android.view.animation.OvershootInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.HorizontalScrollView
 import androidx.core.view.doOnPreDraw
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
 import kotlin.math.abs
@@ -22,6 +21,9 @@ import kotlin.math.hypot
  * Shared Material-motion helpers for list/grid filter transitions, empty states, and chip pills.
  */
 object NotivoAnimations {
+
+    private val smoothRevealCurve = PathInterpolator(0.28f, 0f, 0.12f, 1f)
+    private val smoothContentCurve = PathInterpolator(0.25f, 0.1f, 0.25f, 1f)
 
     /**
      * Runs a smooth staggered entrance cascade across currently visible [RecyclerView] children.
@@ -41,7 +43,6 @@ object NotivoAnimations {
         val density = recyclerView.resources.displayMetrics.density
         val startOffsetY = 16f * density
         val startOffsetX = direction.coerceIn(-1, 1) * 18f * density
-        val interpolator = FastOutSlowInInterpolator()
 
         recyclerView.invalidate()
         recyclerView.doOnPreDraw {
@@ -70,9 +71,9 @@ object NotivoAnimations {
                     .translationX(0f)
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setStartDelay((index * 24L).coerceAtMost(150L))
-                    .setDuration(260L)
-                    .setInterpolator(interpolator)
+                    .setStartDelay((index * 30L).coerceAtMost(180L))
+                    .setDuration(360L)
+                    .setInterpolator(smoothContentCurve)
                     .start()
             }
             recyclerView.postOnAnimation { onPreDrawDispatched?.invoke() }
@@ -129,9 +130,9 @@ object NotivoAnimations {
             cardView.animate()
                 .translationX(slideDistance)
                 .alpha(0f)
-                .setStartDelay(120L)
-                .setDuration(300L)
-                .setInterpolator(PathInterpolator(0.32f, 0f, 0.2f, 1f))
+                .setStartDelay(170L)
+                .setDuration(600L)
+                .setInterpolator(smoothRevealCurve)
                 .setListener(object : AnimatorListenerAdapter() {
                     override fun onAnimationCancel(animation: Animator) {
                         cancelled = true
@@ -148,7 +149,8 @@ object NotivoAnimations {
         } else {
             cardView.animate()
                 .alpha(if (checked) 0.62f else 1f)
-                .setDuration(220L)
+                .setDuration(300L)
+                .setInterpolator(smoothContentCurve)
                 .start()
             titleView.animateStrike(checked) {
                 onEnd()
@@ -189,8 +191,8 @@ object NotivoAnimations {
         if (startBg != targetBgColor || startText != targetTextColor) {
             val evaluator = ArgbEvaluator()
             val anim = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = 220L
-                interpolator = FastOutSlowInInterpolator()
+                duration = 320L
+                interpolator = smoothContentCurve
                 addUpdateListener { va ->
                     val f = va.animatedValue as Float
                     val bg = evaluator.evaluate(f, startBg, targetBgColor) as Int
@@ -210,20 +212,21 @@ object NotivoAnimations {
 
         if (selected) {
             chip.animate().cancel()
-            chip.scaleX = 0.93f
-            chip.scaleY = 0.93f
+            chip.scaleX = 0.94f
+            chip.scaleY = 0.94f
             chip.animate()
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(260L)
-                .setInterpolator(OvershootInterpolator(1.8f))
+                .setDuration(340L)
+                .setInterpolator(OvershootInterpolator(1.35f))
                 .start()
         } else if (abs(chip.scaleX - 1f) > 0.001f) {
             chip.animate().cancel()
             chip.animate()
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(150L)
+                .setDuration(240L)
+                .setInterpolator(smoothContentCurve)
                 .start()
         }
     }
@@ -270,7 +273,6 @@ object NotivoAnimations {
             val maxDy = maxOf(localY, rootView.height - localY).toDouble()
             val endRadius = hypot(maxDx, maxDy).toFloat().coerceAtLeast(startRadius)
 
-            val emphasizedInterpolator = PathInterpolator(0.05f, 0.7f, 0.1f, 1.0f)
             val reveal = ViewAnimationUtils.createCircularReveal(
                 rootView,
                 localX,
@@ -278,19 +280,19 @@ object NotivoAnimations {
                 startRadius.coerceAtLeast(1f),
                 endRadius
             ).apply {
-                duration = 380L
-                interpolator = emphasizedInterpolator
+                duration = 560L
+                interpolator = smoothRevealCurve
             }
 
             rootView.pivotX = localX.toFloat()
             rootView.pivotY = localY.toFloat()
-            rootView.scaleX = 0.94f
-            rootView.scaleY = 0.94f
+            rootView.scaleX = 0.955f
+            rootView.scaleY = 0.955f
             rootView.animate()
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(360L)
-                .setInterpolator(emphasizedInterpolator)
+                .setDuration(540L)
+                .setInterpolator(smoothRevealCurve)
                 .start()
 
             contentViews.forEach { child ->
@@ -298,9 +300,9 @@ object NotivoAnimations {
                 child.alpha = 0f
                 child.animate()
                     .alpha(1f)
-                    .setStartDelay(70L)
-                    .setDuration(240L)
-                    .setInterpolator(FastOutSlowInInterpolator())
+                    .setStartDelay(100L)
+                    .setDuration(360L)
+                    .setInterpolator(smoothContentCurve)
                     .start()
             }
 
@@ -336,7 +338,6 @@ object NotivoAnimations {
             val maxDy = maxOf(localY, rootView.height - localY).toDouble()
             val endRadius = hypot(maxDx, maxDy).toFloat().coerceAtLeast(startRadius)
 
-            val emphasizedInterpolator = PathInterpolator(0.05f, 0.7f, 0.1f, 1.0f)
             val reveal = ViewAnimationUtils.createCircularReveal(
                 rootView,
                 localX,
@@ -344,23 +345,22 @@ object NotivoAnimations {
                 startRadius.coerceAtLeast(1f),
                 endRadius
             ).apply {
-                duration = 420L
-                interpolator = emphasizedInterpolator
+                duration = 540L
+                interpolator = smoothRevealCurve
             }
 
             rootView.pivotX = localX.toFloat()
             rootView.pivotY = localY.toFloat()
-            rootView.scaleX = 0.985f
-            rootView.scaleY = 0.985f
+            rootView.scaleX = 0.975f
+            rootView.scaleY = 0.975f
             rootView.animate()
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(400L)
-                .setInterpolator(emphasizedInterpolator)
+                .setDuration(520L)
+                .setInterpolator(smoothRevealCurve)
                 .start()
 
             val density = rootView.resources.displayMetrics.density
-            val smoothCurve = PathInterpolator(0.22f, 1f, 0.36f, 1f)
 
             toolbar.animate().cancel()
             toolbar.alpha = 0f
@@ -368,9 +368,9 @@ object NotivoAnimations {
             toolbar.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setStartDelay(20L)
-                .setDuration(260L)
-                .setInterpolator(smoothCurve)
+                .setStartDelay(30L)
+                .setDuration(340L)
+                .setInterpolator(smoothContentCurve)
                 .start()
 
             val itemOffsetY = 12f * density
@@ -384,9 +384,9 @@ object NotivoAnimations {
                 child.animate()
                     .alpha(1f)
                     .translationY(0f)
-                    .setStartDelay((35L + visibleIndex * 18L).coerceAtMost(120L))
-                    .setDuration(300L)
-                    .setInterpolator(smoothCurve)
+                    .setStartDelay((45L + visibleIndex * 24L).coerceAtMost(150L))
+                    .setDuration(380L)
+                    .setInterpolator(smoothContentCurve)
                     .start()
                 visibleIndex++
             }

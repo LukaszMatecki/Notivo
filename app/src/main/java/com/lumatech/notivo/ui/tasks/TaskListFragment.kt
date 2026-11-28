@@ -1,12 +1,13 @@
 package com.lumatech.notivo.ui.tasks
 
+import android.content.Context
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.HapticFeedbackConstants
 import android.view.View
-import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.PathInterpolator
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.setFragmentResultListener
@@ -150,8 +151,12 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
                 viewModel.setTaskCompletion(task, isCompleted)
             },
             onTaskClick = { task ->
-                TaskEditorBottomSheet.newInstance(task)
-                    .show(parentFragmentManager, TaskEditorBottomSheet.TAG)
+                if (isTaskInArchive(task)) {
+                    showTaskOptionsSheet(task)
+                } else {
+                    TaskEditorBottomSheet.newInstance(task)
+                        .show(parentFragmentManager, TaskEditorBottomSheet.TAG)
+                }
             },
             onTaskLongClick = { task, _ -> showTaskOptionsSheet(task) }
         )
@@ -382,8 +387,8 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
         if (animate && requireContext().areAnimationsEnabled()) {
             indicator.animate()
                 .translationX(targetX)
-                .setDuration(220L)
-                .setInterpolator(AccelerateDecelerateInterpolator())
+                .setDuration(320L)
+                .setInterpolator(PathInterpolator(0.28f, 0f, 0.12f, 1f))
                 .start()
         } else {
             indicator.translationX = targetX
@@ -416,35 +421,17 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
         }
     }
 
+    private fun isTaskInArchive(task: Task): Boolean =
+        currentTab == TaskViewTab.ARCHIVED || task.isCompleted || task.isArchived
+
     private fun showTaskOptionsSheet(task: Task) {
-        val isInArchive = task.isCompleted || task.isArchived
-        val statusTitle = getString(
-            if (isInArchive) R.string.task_action_reopen else R.string.task_action_complete
-        )
-        val statusIcon = if (isInArchive) R.drawable.ic_restore else R.drawable.ic_check
+        val isInArchive = isTaskInArchive(task)
 
         NotivoOptionSheet.show(
             context = requireContext(),
             title = task.title.ifBlank { getString(R.string.task_options_title) },
             subtitle = task.dueDate?.let { DateUtils.formatTaskDueDate(it) },
-            options = listOf(
-                NotivoOptionSheet.OptionItem(
-                    id = OPTION_EDIT,
-                    title = getString(R.string.task_edit_title),
-                    iconRes = R.drawable.ic_notes
-                ),
-                NotivoOptionSheet.OptionItem(
-                    id = OPTION_TOGGLE_DONE,
-                    title = statusTitle,
-                    iconRes = statusIcon
-                ),
-                NotivoOptionSheet.OptionItem(
-                    id = OPTION_DELETE,
-                    title = getString(R.string.action_delete),
-                    iconRes = R.drawable.ic_delete,
-                    isDestructive = true
-                )
-            )
+            options = buildTaskSheetOptions(requireContext(), isInArchive)
         ) { selected ->
             when (selected.id) {
                 OPTION_EDIT -> TaskEditorBottomSheet.newInstance(task)
@@ -465,8 +452,38 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
     }
 
     companion object {
-        private const val OPTION_EDIT = 1
-        private const val OPTION_TOGGLE_DONE = 2
-        private const val OPTION_DELETE = 3
+        internal const val OPTION_EDIT = 1
+        internal const val OPTION_TOGGLE_DONE = 2
+        internal const val OPTION_DELETE = 3
+
+        internal fun buildTaskSheetOptions(
+            context: Context,
+            isInArchive: Boolean
+        ): List<NotivoOptionSheet.OptionItem> {
+            val statusTitle = context.getString(
+                if (isInArchive) R.string.action_restore else R.string.task_action_complete
+            )
+            val statusIcon = if (isInArchive) R.drawable.ic_restore else R.drawable.ic_check
+            val actions = mutableListOf<NotivoOptionSheet.OptionItem>()
+            if (!isInArchive) {
+                actions += NotivoOptionSheet.OptionItem(
+                    id = OPTION_EDIT,
+                    title = context.getString(R.string.task_edit_title),
+                    iconRes = R.drawable.ic_notes
+                )
+            }
+            actions += NotivoOptionSheet.OptionItem(
+                id = OPTION_TOGGLE_DONE,
+                title = statusTitle,
+                iconRes = statusIcon
+            )
+            actions += NotivoOptionSheet.OptionItem(
+                id = OPTION_DELETE,
+                title = context.getString(R.string.action_delete),
+                iconRes = R.drawable.ic_delete,
+                isDestructive = true
+            )
+            return actions
+        }
     }
 }

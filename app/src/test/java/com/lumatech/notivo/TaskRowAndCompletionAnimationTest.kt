@@ -85,9 +85,11 @@ class TaskRowAndCompletionAnimationTest {
 
         checkbox.performClick()
         assertFalse(checkbox.isClickable)
+        assertTrue(card.animate().startDelay >= 150L)
+        assertTrue(card.animate().duration >= 500L)
 
-        // Advance past strikethrough (260ms) + slide-out (240ms)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(700))
+        // Advance past strikethrough + slower right slide-out (170ms delay + 600ms duration)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900))
 
         assertTrue(
             "Expected task card to translate off to the right, translationX=${card.translationX}",
@@ -156,6 +158,31 @@ class TaskRowAndCompletionAnimationTest {
         checkbox.performClick()
 
         assertEquals(listOf(99L to true), toggled)
+    }
+
+    @Test
+    fun `archived task sheet exposes only restore and delete options without edit`() {
+        val archivedOptions = com.lumatech.notivo.ui.tasks.TaskListFragment.buildTaskSheetOptions(
+            context = context,
+            isInArchive = true
+        )
+        assertEquals(2, archivedOptions.size)
+        assertEquals(
+            listOf(
+                com.lumatech.notivo.ui.tasks.TaskListFragment.OPTION_TOGGLE_DONE,
+                com.lumatech.notivo.ui.tasks.TaskListFragment.OPTION_DELETE
+            ),
+            archivedOptions.map { it.id }
+        )
+        assertEquals(context.getString(R.string.action_restore), archivedOptions[0].title)
+        assertEquals(context.getString(R.string.action_delete), archivedOptions[1].title)
+
+        val activeOptions = com.lumatech.notivo.ui.tasks.TaskListFragment.buildTaskSheetOptions(
+            context = context,
+            isInArchive = false
+        )
+        assertEquals(3, activeOptions.size)
+        assertEquals(com.lumatech.notivo.ui.tasks.TaskListFragment.OPTION_EDIT, activeOptions[0].id)
     }
 
     private fun measureAndLayout(rv: RecyclerView) {

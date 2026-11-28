@@ -14,11 +14,9 @@ import com.lumatech.notivo.databinding.FragmentDashboardBinding
 import com.lumatech.notivo.databinding.ItemTaskRowBinding
 import com.lumatech.notivo.domain.model.Note
 import com.lumatech.notivo.domain.model.Task
-import com.lumatech.notivo.domain.model.TaskPriority
 import com.lumatech.notivo.ui.MainActivity
 import com.lumatech.notivo.ui.common.AnimatedStrikeTextView
 import com.lumatech.notivo.ui.common.BindingFragment
-import com.lumatech.notivo.ui.common.ExpandableFabView
 import com.lumatech.notivo.ui.common.NotivoAnimations
 import com.lumatech.notivo.ui.common.NotivoViewModelFactory
 import com.lumatech.notivo.ui.common.collectWithLifecycle
@@ -30,7 +28,6 @@ import com.lumatech.notivo.ui.common.putRevealOrigin
 import com.lumatech.notivo.ui.common.serviceLocator
 import com.lumatech.notivo.ui.notes.list.NoteAdapter
 import com.lumatech.notivo.ui.security.AuthGateHelper
-import com.lumatech.notivo.ui.tasks.TaskEditorBottomSheet
 import com.lumatech.notivo.util.DateUtils
 
 /**
@@ -57,18 +54,6 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
                 }
             }
         }
-
-        setFragmentResultListener(TaskEditorBottomSheet.REQ_TASK_SAVED) { _, bundle ->
-            viewModel.createTask(
-                title = bundle.getString(TaskEditorBottomSheet.EXTRA_TASK_TITLE).orEmpty(),
-                description = bundle.getString(TaskEditorBottomSheet.EXTRA_TASK_DESC),
-                dueDate = bundle.getLong(TaskEditorBottomSheet.EXTRA_TASK_DUE_DATE, -1L)
-                    .takeIf { it > 0L },
-                priority = TaskPriority.fromLevel(
-                    bundle.getInt(TaskEditorBottomSheet.EXTRA_TASK_PRIORITY, TaskPriority.MEDIUM.level)
-                )
-            )
-        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -76,7 +61,6 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
 
         setupRecentNotesRecycler()
         setupActions()
-        setupFab()
         observeViewModel()
     }
 
@@ -130,28 +114,6 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
         binding.btnSeeAllNotes.setOnClickListener {
             (activity as? MainActivity)?.switchBottomTab(R.id.noteListFragment)
         }
-    }
-
-    private fun setupFab() {
-        binding.expandableFabDashboard.setActions(
-            listOf(
-                ExpandableFabView.FabAction(
-                    labelRes = R.string.fab_new_note,
-                    iconRes = R.drawable.ic_note_add,
-                    onClickWithAnchor = { anchor ->
-                        openEditor(noteId = 0L, authorized = false, revealAnchor = anchor)
-                    }
-                ),
-                ExpandableFabView.FabAction(
-                    labelRes = R.string.fab_new_task,
-                    iconRes = R.drawable.ic_tasks,
-                    onClick = {
-                        TaskEditorBottomSheet.newInstance(null)
-                            .show(parentFragmentManager, TaskEditorBottomSheet.TAG)
-                    }
-                )
-            )
-        )
     }
 
     private fun observeViewModel() {
@@ -276,7 +238,7 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>(
     }
 
     companion object {
-        private const val REQ_OPEN_DASHBOARD_LOCKED_NOTE = "req_open_dashboard_locked_note"
+        internal const val REQ_OPEN_DASHBOARD_LOCKED_NOTE = "req_open_dashboard_locked_note"
         private const val EXTRA_NOTE_ID = "extra_note_id"
     }
 }

@@ -78,8 +78,8 @@ object PinUiBinder {
                 dot.animate()
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setDuration(120L)
-                    .setInterpolator(OvershootInterpolator(1.6f))
+                    .setDuration(190L)
+                    .setInterpolator(OvershootInterpolator(1.3f))
                     .start()
             }
         }
@@ -95,7 +95,7 @@ object PinUiBinder {
             "translationX",
             0f, -delta, delta, -delta, delta, -delta / 2f, delta / 2f, 0f
         ).apply {
-            duration = 320L
+            duration = 380L
             start()
         }
     }

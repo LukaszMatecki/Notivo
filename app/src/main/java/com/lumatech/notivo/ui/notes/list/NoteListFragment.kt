@@ -630,9 +630,9 @@ class NoteListFragment : BindingFragment<FragmentNoteListBinding>(
     }
 
     companion object {
-        private const val REQ_OPEN_LOCKED_NOTE = "req_open_locked_note"
-        private const val REQ_UNLOCK_FOLDER = "req_unlock_folder"
-        private const val REQ_PIN_CREATE_PRIVATE_FOLDER = "req_pin_create_private_folder"
+        internal const val REQ_OPEN_LOCKED_NOTE = "req_open_locked_note"
+        internal const val REQ_UNLOCK_FOLDER = "req_unlock_folder"
+        internal const val REQ_PIN_CREATE_PRIVATE_FOLDER = "req_pin_create_private_folder"
         private const val EXTRA_NOTE_ID = "extra_note_id"
         private const val EXTRA_FOLDER_NAME = "extra_folder_name"
         private const val EXTRA_FOLDER_COLOR = "extra_folder_color"

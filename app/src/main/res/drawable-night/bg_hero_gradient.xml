@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:centerColor="@color/notivo_hero_mid"
+                android:endColor="@color/notivo_hero_end"
+                android:startColor="@color/notivo_hero_start"
+                android:type="linear" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.82"
+                android:centerY="0.22"
+                android:endColor="#008B5CF6"
+                android:gradientRadius="220dp"
+                android:startColor="#388B5CF6"
+                android:type="radial" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.18"
+                android:centerY="0.82"
+                android:endColor="#003B82F6"
+                android:gradientRadius="180dp"
+                android:startColor="#263B82F6"
+                android:type="radial" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/bg_hero_stars_overlay" />
+</layer-list>

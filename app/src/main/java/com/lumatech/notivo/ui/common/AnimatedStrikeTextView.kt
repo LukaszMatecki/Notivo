@@ -5,7 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
-import android.view.animation.DecelerateInterpolator
+import android.view.animation.PathInterpolator
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.animation.doOnCancel
 import androidx.core.animation.doOnEnd
@@ -46,8 +46,8 @@ class AnimatedStrikeTextView @JvmOverloads constructor(
 
         var cancelled = false
         animator = ValueAnimator.ofFloat(strikeProgress, endValue).apply {
-            duration = 220L
-            interpolator = DecelerateInterpolator()
+            duration = 300L
+            interpolator = PathInterpolator(0.28f, 0f, 0.12f, 1f)
             addUpdateListener { anim ->
                 strikeProgress = anim.animatedValue as Float
                 invalidate()

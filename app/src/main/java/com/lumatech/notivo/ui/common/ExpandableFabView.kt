@@ -5,8 +5,8 @@ import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
-import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.OvershootInterpolator
+import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -119,31 +119,32 @@ class ExpandableFabView @JvmOverloads constructor(
             return
         }
 
+        val smoothFabCurve = PathInterpolator(0.28f, 0f, 0.12f, 1f)
         binding.fabScrim.animate()
             .alpha(1f)
-            .setDuration(200L)
-            .setInterpolator(AccelerateDecelerateInterpolator())
+            .setDuration(280L)
+            .setInterpolator(smoothFabCurve)
             .start()
 
         binding.fabPrimary.animate()
             .rotation(45f)
-            .setDuration(150L)
-            .setInterpolator(AccelerateDecelerateInterpolator())
+            .setDuration(240L)
+            .setInterpolator(smoothFabCurve)
             .start()
 
         actionRows.reversed().forEachIndexed { index, row ->
             row.alpha = 0f
             row.translationY = 24f
-            row.scaleX = 0.85f
-            row.scaleY = 0.85f
+            row.scaleX = 0.88f
+            row.scaleY = 0.88f
             row.animate()
                 .alpha(1f)
                 .translationY(0f)
                 .scaleX(1f)
                 .scaleY(1f)
-                .setStartDelay(index * 45L)
-                .setDuration(220L)
-                .setInterpolator(OvershootInterpolator(1.2f))
+                .setStartDelay(index * 55L)
+                .setDuration(300L)
+                .setInterpolator(OvershootInterpolator(1.08f))
                 .start()
         }
     }
@@ -160,15 +161,17 @@ class ExpandableFabView @JvmOverloads constructor(
             return
         }
 
+        val smoothFabCurve = PathInterpolator(0.28f, 0f, 0.12f, 1f)
         binding.fabPrimary.animate()
             .rotation(0f)
-            .setDuration(150L)
-            .setInterpolator(AccelerateDecelerateInterpolator())
+            .setDuration(240L)
+            .setInterpolator(smoothFabCurve)
             .start()
 
         binding.fabScrim.animate()
             .alpha(0f)
-            .setDuration(180L)
+            .setDuration(260L)
+            .setInterpolator(smoothFabCurve)
             .withEndAction {
                 if (!isExpanded) {
                     binding.fabScrim.visibility = View.GONE
@@ -180,7 +183,8 @@ class ExpandableFabView @JvmOverloads constructor(
             row.animate()
                 .alpha(0f)
                 .translationY(16f)
-                .setDuration(140L)
+                .setDuration(220L)
+                .setInterpolator(smoothFabCurve)
                 .withEndAction {
                     if (!isExpanded) {
                         binding.fabActionsList.visibility = View.GONE

@@ -207,9 +207,9 @@
     <string name="font_family_misans">Domyślna</string>
     <string name="font_family_misans_desc">Domyślny, czytelny krój aplikacji Notivo</string>
     <string name="font_family_system">Systemowy</string>
-    <string name="font_family_system_desc">Domyślna czcionka urządzenia</string>
+    <string name="font_family_system_desc">Systemowa czcionka urządzenia</string>
     <string name="font_family_outfit">Outfit</string>
-    <string name="font_family_outfit_desc">Nowoczesna, wyrazista z lekkimi podpisami (SIL OFL)</string>
+    <string name="font_family_outfit_desc">Nowoczesna i wyrazista</string>
     <string name="settings_pin_remove_title">Usunąć kod PIN?</string>
     <string name="settings_pin_remove_message">Prywatne notatki i foldery stracą ochronę PIN-em do czasu ustawienia nowego kodu.</string>
     <string name="action_ok">Rozumiem</string>

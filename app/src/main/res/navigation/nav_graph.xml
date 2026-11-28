@@ -3,25 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/noteListFragment">
+    app:startDestination="@id/mainTabsFragment">
 
     <fragment
-        android:id="@+id/noteListFragment"
-        android:name="com.lumatech.notivo.ui.notes.list.NoteListFragment"
+        android:id="@+id/mainTabsFragment"
+        android:name="com.lumatech.notivo.ui.MainTabsFragment"
         android:label="@string/notes_title"
-        tools:layout="@layout/fragment_note_list" />
-
-    <fragment
-        android:id="@+id/taskListFragment"
-        android:name="com.lumatech.notivo.ui.tasks.TaskListFragment"
-        android:label="@string/tasks_title"
-        tools:layout="@layout/fragment_task_list" />
-
-    <fragment
-        android:id="@+id/dashboardFragment"
-        android:name="com.lumatech.notivo.ui.dashboard.DashboardFragment"
-        android:label="@string/nav_dashboard"
-        tools:layout="@layout/fragment_dashboard" />
+        tools:layout="@layout/fragment_main_tabs" />
 
     <fragment
         android:id="@+id/noteEditorFragment"

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:interpolator="@android:interpolator/decelerate_quint">
+    android:interpolator="@android:interpolator/fast_out_slow_in">
     <translate
-        android:duration="280"
+        android:duration="360"
         android:fromXDelta="0%p"
         android:fromYDelta="0%p"
         android:toXDelta="3%p"
         android:toYDelta="-2%p" />
     <scale
-        android:duration="280"
+        android:duration="360"
         android:fromXScale="1.0"
         android:fromYScale="1.0"
         android:pivotX="92%"
@@ -16,7 +16,7 @@
         android:toXScale="0.94"
         android:toYScale="0.94" />
     <alpha
-        android:duration="240"
+        android:duration="320"
         android:fromAlpha="1.0"
         android:toAlpha="0.0" />
 </set>

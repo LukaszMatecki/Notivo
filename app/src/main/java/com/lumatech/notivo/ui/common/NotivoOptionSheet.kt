@@ -33,6 +33,7 @@ object NotivoOptionSheet {
         title: String,
         subtitle: String? = null,
         options: List<OptionItem>,
+        awaitDismissBeforeNotify: Boolean = false,
         onSelected: (OptionItem) -> Unit
     ) {
         val dialog = BottomSheetDialog(context)
@@ -40,6 +41,12 @@ object NotivoOptionSheet {
         sheetBinding.tvSheetTitle.text = title
         sheetBinding.tvSheetSubtitle.text = subtitle
         sheetBinding.tvSheetSubtitle.isVisible = !subtitle.isNullOrBlank()
+        var pendingSelection: OptionItem? = null
+        if (awaitDismissBeforeNotify) {
+            dialog.setOnDismissListener {
+                pendingSelection?.let(onSelected)
+            }
+        }
 
         val inflater = LayoutInflater.from(context)
         val surfaceColor = ContextCompat.getColor(context, R.color.notivo_surface)
@@ -90,8 +97,13 @@ object NotivoOptionSheet {
 
             row.cardOptionItem.setOnClickListener {
                 it.performConfirmHaptic()
-                dialog.dismiss()
-                onSelected(item)
+                if (awaitDismissBeforeNotify) {
+                    pendingSelection = item
+                    dialog.dismiss()
+                } else {
+                    dialog.dismiss()
+                    onSelected(item)
+                }
             }
             sheetBinding.llOptionsContainer.addView(row.root)
         }

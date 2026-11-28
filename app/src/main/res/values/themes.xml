@@ -58,6 +58,11 @@
 
     <style name="Theme.Notivo" parent="Base.Theme.Notivo" />
 
+    <style name="Notivo.WindowAnimation.ThemeReveal" parent="@android:style/Animation.Activity">
+        <item name="android:windowEnterAnimation">@anim/notivo_theme_hold</item>
+        <item name="android:windowExitAnimation">@anim/notivo_theme_hold</item>
+    </style>
+
     <style name="TextAppearance.Notivo.DisplayLarge" parent="TextAppearance.Material3.DisplaySmall">
         <item name="android:textSize">32sp</item>
         <item name="android:textStyle">bold</item>

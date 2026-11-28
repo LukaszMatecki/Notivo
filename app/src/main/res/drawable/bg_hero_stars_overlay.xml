@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="200dp"
+    android:viewportWidth="360"
+    android:viewportHeight="200">
+
+    <!-- Subtle starfield points distributed away from hero corner clipping -->
+    <path
+        android:fillColor="#88FFFFFF"
+        android:pathData="M242,20 a1.3,1.3 0 1,0 0,2.6 a1.3,1.3 0 1,0 0,-2.6 Z" />
+    <path
+        android:fillColor="#70D6CEFF"
+        android:pathData="M286,44 a1.6,1.6 0 1,0 0,3.2 a1.6,1.6 0 1,0 0,-3.2 Z" />
+    <path
+        android:fillColor="#669CCEFF"
+        android:pathData="M318,24 a1.1,1.1 0 1,0 0,2.2 a1.1,1.1 0 1,0 0,-2.2 Z" />
+    <path
+        android:fillColor="#55FFFFFF"
+        android:pathData="M188,26 a1.0,1.0 0 1,0 0,2.0 a1.0,1.0 0 1,0 0,-2.0 Z" />
+    <path
+        android:fillColor="#75C8D4FF"
+        android:pathData="M214,62 a1.4,1.4 0 1,0 0,2.8 a1.4,1.4 0 1,0 0,-2.8 Z" />
+    <path
+        android:fillColor="#66E2D6FF"
+        android:pathData="M332,68 a1.2,1.2 0 1,0 0,2.4 a1.2,1.2 0 1,0 0,-2.4 Z" />
+    <path
+        android:fillColor="#55B5CCFF"
+        android:pathData="M156,40 a1.0,1.0 0 1,0 0,2.0 a1.0,1.0 0 1,0 0,-2.0 Z" />
+    <path
+        android:fillColor="#50FFFFFF"
+        android:pathData="M262,82 a1.1,1.1 0 1,0 0,2.2 a1.1,1.1 0 1,0 0,-2.2 Z" />
+    <path
+        android:fillColor="#55D8CEFF"
+        android:pathData="M28,84 a1.2,1.2 0 1,0 0,2.4 a1.2,1.2 0 1,0 0,-2.4 Z" />
+    <path
+        android:fillColor="#4499C6FF"
+        android:pathData="M82,92 a1.0,1.0 0 1,0 0,2.0 a1.0,1.0 0 1,0 0,-2.0 Z" />
+    <path
+        android:fillColor="#60FFFFFF"
+        android:pathData="M124,78 a1.2,1.2 0 1,0 0,2.4 a1.2,1.2 0 1,0 0,-2.4 Z" />
+    <path
+        android:fillColor="#50C7D2FF"
+        android:pathData="M306,96 a1.0,1.0 0 1,0 0,2.0 a1.0,1.0 0 1,0 0,-2.0 Z" />
+    <path
+        android:fillColor="#48FFFFFF"
+        android:pathData="M22,158 a1.1,1.1 0 1,0 0,2.2 a1.1,1.1 0 1,0 0,-2.2 Z" />
+    <path
+        android:fillColor="#55D0C6FF"
+        android:pathData="M338,142 a1.2,1.2 0 1,0 0,2.4 a1.2,1.2 0 1,0 0,-2.4 Z" />
+
+    <!-- Slightly brighter distant dots replacing star sparkles -->
+    <path
+        android:fillColor="#8CFFFFFF"
+        android:pathData="M266,31.2 a1.8,1.8 0 1,0 0,3.6 a1.8,1.8 0 1,0 0,-3.6 Z" />
+    <path
+        android:fillColor="#7AD9CEFF"
+        android:pathData="M298,60.5 a1.5,1.5 0 1,0 0,3.0 a1.5,1.5 0 1,0 0,-3.0 Z" />
+    <path
+        android:fillColor="#6AA8D0FF"
+        android:pathData="M174,52.2 a1.3,1.3 0 1,0 0,2.6 a1.3,1.3 0 1,0 0,-2.6 Z" />
+    <path
+        android:fillColor="#45FFFFFF"
+        android:pathData="M200,91.1 a0.9,0.9 0 1,0 0,1.8 a0.9,0.9 0 1,0 0,-1.8 Z" />
+    <path
+        android:fillColor="#4CD0C6FF"
+        android:pathData="M322,117 a1.0,1.0 0 1,0 0,2.0 a1.0,1.0 0 1,0 0,-2.0 Z" />
+</vector>

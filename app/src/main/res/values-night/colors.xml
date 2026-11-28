@@ -20,15 +20,17 @@
 
     <color name="notivo_scrim">#99000000</color>
 
-    <!-- Hero gradient (dark) -->
-    <color name="notivo_hero_start">#B35000</color>
-    <color name="notivo_hero_mid">#CC6500</color>
-    <color name="notivo_hero_end">#E07E08</color>
-    <color name="notivo_hero_on">#FFFFFF</color>
-    <color name="notivo_hero_on_secondary">#FFE6C2</color>
+    <!-- Hero gradient (dark galaxy) -->
+    <color name="notivo_hero_start">#0B1026</color>
+    <color name="notivo_hero_mid">#1B1746</color>
+    <color name="notivo_hero_end">#3B1E68</color>
+    <color name="notivo_hero_on">#F7F8FF</color>
+    <color name="notivo_hero_on_secondary">#C6CEF0</color>
 
     <!-- Stat box -->
-    <color name="notivo_stat_box_bg">#18161C</color>
+    <color name="notivo_stat_box_bg">#B811142B</color>
+    <color name="notivo_stat_box_number">#EEF2FF</color>
+    <color name="notivo_stat_box_label">#B2BBE0</color>
 
     <!-- Priority -->
     <color name="priority_high">#FF5247</color>

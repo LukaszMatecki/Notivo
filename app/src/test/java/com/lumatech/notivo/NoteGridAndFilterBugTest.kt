@@ -230,7 +230,7 @@ class NoteGridAndFilterBugTest {
             if (!committed) Thread.sleep(10)
         }
         assertTrue("Expected AsyncListDiffer commit callback to run", committed)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(450))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(650))
 
         val soleHolder = rv.findViewHolderForAdapterPosition(0)!!
         assertEquals(null, itemAnimatorDuringPreDraw)
@@ -277,7 +277,7 @@ class NoteGridAndFilterBugTest {
             shadowOf(Looper.getMainLooper()).idle()
             if (!reboundCommitted) Thread.sleep(10)
         }
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(450))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(650))
 
         val reboundHolder = rv.findViewHolderForAdapterPosition(0)!!
         assertEquals(1f, reboundHolder.itemView.alpha, 0.01f)

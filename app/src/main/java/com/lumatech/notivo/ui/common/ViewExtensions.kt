@@ -132,8 +132,8 @@ fun Fragment.openSettingsScreen(anchor: View? = null) {
         anchor.rotation = 0f
         anchor.animate()
             .rotationBy(60f)
-            .setDuration(320L)
-            .setInterpolator(PathInterpolator(0.22f, 1f, 0.36f, 1f))
+            .setDuration(440L)
+            .setInterpolator(PathInterpolator(0.28f, 0f, 0.12f, 1f))
             .start()
     }
 

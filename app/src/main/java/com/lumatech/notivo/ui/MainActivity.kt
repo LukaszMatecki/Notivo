@@ -4,7 +4,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -17,16 +16,14 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.navigation.NavController
-import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import com.google.android.material.color.MaterialColors
 import com.lumatech.notivo.NotivoApplication
 import com.lumatech.notivo.R
 import com.lumatech.notivo.databinding.ActivityMainBinding
 import com.lumatech.notivo.domain.model.AppFontFamily
-import com.lumatech.notivo.ui.common.ExpandableFabView
 import com.lumatech.notivo.ui.common.NotivoSnackbarHelper
-import com.lumatech.notivo.ui.common.areAnimationsEnabled
+import com.lumatech.notivo.ui.common.ThemeTransitionController
 import com.lumatech.notivo.util.NoteColorPalette
 
 /**
@@ -37,24 +34,27 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private var lastBackPressTimeMillis: Long = 0L
+    private var activeThemeRevealCleanup: (() -> Unit)? = null
+
+    var currentTopLevelTabIndex: Int = 0
+        private set
 
     private val topLevelTabOrder = listOf(
         R.id.noteListFragment,
         R.id.taskListFragment,
         R.id.dashboardFragment
     )
-    private val topLevelDestinations = topLevelTabOrder.toSet()
 
     private val topLevelBackCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            val expandedFab = findExpandedFab(binding.navHostFragment)
+            val tabsFragment = findMainTabsFragment()
+            val expandedFab = tabsFragment?.findActiveExpandedFab()
             if (expandedFab != null) {
                 expandedFab.collapse()
                 return
             }
 
-            val currentDestId = navController.currentDestination?.id
-            if (currentDestId != R.id.noteListFragment) {
+            if (currentTopLevelTabIndex != 0) {
                 switchBottomTab(R.id.noteListFragment)
                 return
             }
@@ -74,25 +74,44 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (ThemeTransitionController.hasFreshReveal()) {
+            window.setWindowAnimations(R.style.Notivo_WindowAnimation_ThemeReveal)
+        }
+        super.onCreate(savedInstanceState)
         val prefs = (application as NotivoApplication).serviceLocator.preferencesRepository
             .getCurrentPreferences()
         applyFontOverlay(prefs.fontFamily)
-
-        super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        currentTopLevelTabIndex = (savedInstanceState?.getInt(KEY_TOP_LEVEL_TAB_INDEX) ?: 0)
+            .coerceIn(0, topLevelTabOrder.lastIndex)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        activeThemeRevealCleanup = ThemeTransitionController.attachRevealIfPending(
+            activity = this,
+            contentRoot = binding.mainRoot
+        )
 
         val navHostFragment = supportFragmentManager
             .findFragmentById(R.id.navHostFragment) as NavHostFragment
         navController = navHostFragment.navController
         setupBottomNavigation()
-        setupTabSwipeContainer()
 
         setupWindowInsets()
         observeDestinationChanges()
         onBackPressedDispatcher.addCallback(this, topLevelBackCallback)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_TOP_LEVEL_TAB_INDEX, currentTopLevelTabIndex)
+    }
+
+    override fun onDestroy() {
+        activeThemeRevealCleanup?.invoke()
+        activeThemeRevealCleanup = null
+        super.onDestroy()
     }
 
     private fun applyFontOverlay(fontFamily: AppFontFamily) {
@@ -141,51 +160,35 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupBottomNavigation() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
-            if (item.itemId in topLevelDestinations) {
-                navigateToTopLevelTab(item.itemId)
+            val targetIndex = topLevelTabOrder.indexOf(item.itemId)
+            if (targetIndex >= 0) {
+                navigateToTopLevelTab(targetIndex)
                 true
             } else {
                 false
             }
         }
-        binding.bottomNavigation.setOnItemReselectedListener { }
-    }
-
-    private fun setupTabSwipeContainer() {
-        binding.tabSwipeContainer.apply {
-            isSwipeEnabled = {
-                navController.currentDestination?.id in topLevelDestinations &&
-                    findExpandedFab(binding.navHostFragment) == null
-            }
-            currentTabIndexProvider = {
-                val currentId = navController.currentDestination?.id
-                topLevelTabOrder.indexOf(currentId).coerceAtLeast(0)
-            }
-            tabCountProvider = { topLevelTabOrder.size }
-            onSwipeToTab = { targetIndex ->
-                topLevelTabOrder.getOrNull(targetIndex)?.let { destinationId ->
-                    navigateToTopLevelTab(destinationId)
-                }
+        binding.bottomNavigation.setOnItemReselectedListener { item ->
+            val targetIndex = topLevelTabOrder.indexOf(item.itemId)
+            if (targetIndex >= 0) {
+                navigateToTopLevelTab(targetIndex)
             }
         }
     }
 
     private fun observeDestinationChanges() {
         navController.addOnDestinationChangedListener { _, destination, _ ->
-            val showBottomNav = destination.id in topLevelDestinations
+            val showBottomNav = destination.id == R.id.mainTabsFragment
             binding.bottomNavigation.visibility = if (showBottomNav) View.VISIBLE else View.GONE
             if (showBottomNav) {
-                binding.bottomNavigation.menu.findItem(destination.id)?.isChecked = true
-            } else {
-                binding.navHostFragment.animate().cancel()
-                binding.navHostFragment.translationX = 0f
-                binding.navHostFragment.alpha = 1f
+                val itemId = topLevelTabOrder[currentTopLevelTabIndex.coerceIn(0, topLevelTabOrder.lastIndex)]
+                binding.bottomNavigation.menu.findItem(itemId)?.isChecked = true
             }
             topLevelBackCallback.isEnabled = showBottomNav
             if (destination.id != R.id.noteEditorFragment) {
                 setSystemBarSurfaceColor(null)
             }
-            val keepPrivateSession = destination.id == R.id.noteListFragment ||
+            val keepPrivateSession = (destination.id == R.id.mainTabsFragment && currentTopLevelTabIndex == 0) ||
                 destination.id == R.id.noteEditorFragment ||
                 destination.id == R.id.pinVerifyFragment ||
                 destination.id == R.id.pinSetupFragment
@@ -202,14 +205,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun findExpandedFab(root: View): ExpandableFabView? {
-        if (root is ExpandableFabView && root.isExpanded) return root
-        if (root is ViewGroup) {
-            for (i in 0 until root.childCount) {
-                findExpandedFab(root.getChildAt(i))?.let { return it }
-            }
+    fun onPagerTabSelected(index: Int) {
+        val target = index.coerceIn(0, topLevelTabOrder.lastIndex)
+        currentTopLevelTabIndex = target
+    }
+
+    fun onPagerTabSettled(index: Int) {
+        val target = index.coerceIn(0, topLevelTabOrder.lastIndex)
+        currentTopLevelTabIndex = target
+        val item = binding.bottomNavigation.menu.findItem(topLevelTabOrder[target])
+        if (item != null && !item.isChecked) {
+            item.isChecked = true
         }
-        return null
+        if (target != 0 && navController.currentDestination?.id == R.id.mainTabsFragment) {
+            (application as NotivoApplication).serviceLocator.privateFolderSession.lockAll()
+        }
     }
 
     fun setSystemBarSurfaceColor(@ColorInt backgroundColor: Int?) {
@@ -236,35 +246,26 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun switchBottomTab(@IdRes destinationId: Int) {
-        navigateToTopLevelTab(destinationId)
+        val targetIndex = topLevelTabOrder.indexOf(destinationId)
+        if (targetIndex < 0) return
+        binding.bottomNavigation.menu.findItem(destinationId)?.isChecked = true
+        navigateToTopLevelTab(targetIndex)
     }
 
-    private fun navigateToTopLevelTab(@IdRes destinationId: Int) {
-        val currentId = navController.currentDestination?.id
-        if (currentId == destinationId) return
+    private fun navigateToTopLevelTab(targetIndex: Int) {
+        val target = targetIndex.coerceIn(0, topLevelTabOrder.lastIndex)
+        currentTopLevelTabIndex = target
+        if (navController.currentDestination?.id != R.id.mainTabsFragment) {
+            runCatching { navController.popBackStack(R.id.mainTabsFragment, false) }
+        }
+        findMainTabsFragment()?.selectTab(target, smooth = true)
+    }
 
-        val oldIndex = topLevelTabOrder.indexOf(currentId)
-        val newIndex = topLevelTabOrder.indexOf(destinationId)
-        val useSlide = oldIndex >= 0 && newIndex >= 0 && areAnimationsEnabled()
-
-        val options = NavOptions.Builder()
-            .setLaunchSingleTop(true)
-            .setRestoreState(true)
-            .setPopUpTo(navController.graph.startDestinationId, inclusive = false, saveState = true)
-            .apply {
-                if (useSlide) {
-                    if (newIndex > oldIndex) {
-                        setEnterAnim(R.anim.notivo_tab_enter_from_right)
-                        setExitAnim(R.anim.notivo_tab_exit_to_left)
-                    } else {
-                        setEnterAnim(R.anim.notivo_tab_enter_from_left)
-                        setExitAnim(R.anim.notivo_tab_exit_to_right)
-                    }
-                }
-            }
-            .build()
-
-        runCatching { navController.navigate(destinationId, null, options) }
+    private fun findMainTabsFragment(): MainTabsFragment? {
+        val navHost = supportFragmentManager.findFragmentById(R.id.navHostFragment) as? NavHostFragment
+            ?: return null
+        return (navHost.childFragmentManager.primaryNavigationFragment as? MainTabsFragment)
+            ?: (navHost.childFragmentManager.fragments.firstOrNull { it is MainTabsFragment } as? MainTabsFragment)
     }
 
     fun setScreenSecurity(secure: Boolean) {
@@ -280,5 +281,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val DOUBLE_BACK_EXIT_WINDOW_MS = 2000L
+        private const val KEY_TOP_LEVEL_TAB_INDEX = "key_top_level_tab_index"
     }
 }

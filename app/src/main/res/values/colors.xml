@@ -32,6 +32,8 @@
 
     <!-- Stat box -->
     <color name="notivo_stat_box_bg">#F5F4FA</color>
+    <color name="notivo_stat_box_number">@color/notivo_primary</color>
+    <color name="notivo_stat_box_label">@color/notivo_on_surface_variant</color>
 
     <!-- Priority -->
     <color name="priority_high">#EA4335</color>

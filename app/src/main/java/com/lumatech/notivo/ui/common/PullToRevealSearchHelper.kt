@@ -32,22 +32,20 @@ class PullToRevealSearchHelper(
 ) {
     private enum class DragMode {
         NONE,
-        PULL_TO_REVEAL,
-        PULL_TO_HIDE
+        PULL_TO_REVEAL
     }
 
     private enum class ScrollAction {
-        SHOW,
-        HIDE
+        SHOW
     }
 
     private val density = searchContainer.resources.displayMetrics.density
     private val touchSlop = ViewConfiguration.get(searchContainer.context).scaledTouchSlop
     private val pullRevealDistancePx = 56f * density
-    private val pullHideDistancePx = 56f * density
     private val scrollRevealThresholdPx = 24f * density
-    private val scrollHideThresholdPx = 28f * density
-    private val smoothInterpolator = PathInterpolator(0.22f, 1f, 0.36f, 1f)
+    private val scrollHideThresholdPx = 4f * density
+    private val smoothInterpolator = PathInterpolator(0.28f, 0f, 0.12f, 1f)
+    private val collapseInterpolator = PathInterpolator(0.28f, 0f, 0.12f, 1f)
 
     private val targetHeightPx: Int
     private val targetTopMarginPx: Int
@@ -60,13 +58,12 @@ class PullToRevealSearchHelper(
     private var downScrollAccum = 0f
     private var suppressScrollAccumUntilMs = 0L
 
-    // Shared touch state for pull-down/up detection on RecyclerView and empty container
+    // Shared touch state for pull-down reveal and immediate scroll-down collapse
     private var isPointerDown = false
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
     private var downX = 0f
     private var downY = 0f
     private var atTopOnDown = false
-    private var atBottomOnDown = false
     private var pullStartRawY = 0f
     private var pullStartProgress = 0f
     private var activeDragMode = DragMode.NONE
@@ -89,9 +86,6 @@ class PullToRevealSearchHelper(
             if (dy < 0) {
                 downScrollAccum = 0f
                 upScrollAccum += -dy
-                if (pendingScrollAction == ScrollAction.HIDE) {
-                    pendingScrollAction = null
-                }
                 if (!isSearchVisible && upScrollAccum >= scrollRevealThresholdPx) {
                     upScrollAccum = 0f
                     if (isPointerDown) {
@@ -108,11 +102,8 @@ class PullToRevealSearchHelper(
                 }
                 if (isSearchVisible && canAutoHide() && downScrollAccum >= scrollHideThresholdPx) {
                     downScrollAccum = 0f
-                    if (isPointerDown) {
-                        pendingScrollAction = ScrollAction.HIDE
-                    } else {
-                        hide(animate = true)
-                    }
+                    pendingScrollAction = null
+                    hide(animate = true)
                 }
             }
         }
@@ -198,7 +189,7 @@ class PullToRevealSearchHelper(
         }
 
         val remainingFraction = (1f - revealProgress).coerceIn(0.15f, 1f)
-        val durationMs = (280f * remainingFraction).roundToInt().toLong().coerceAtLeast(140L)
+        val durationMs = (400f * remainingFraction).roundToInt().toLong().coerceAtLeast(200L)
         suppressScrollAccumUntilMs = SystemClock.uptimeMillis() + durationMs + 100L
 
         expandAnimator = ValueAnimator.ofFloat(revealProgress, 1f).apply {
@@ -245,12 +236,12 @@ class PullToRevealSearchHelper(
         }
 
         val remainingFraction = revealProgress.coerceIn(0.15f, 1f)
-        val durationMs = (250f * remainingFraction).roundToInt().toLong().coerceAtLeast(130L)
+        val durationMs = (540f * remainingFraction).roundToInt().toLong().coerceAtLeast(260L)
         suppressScrollAccumUntilMs = SystemClock.uptimeMillis() + durationMs + 100L
 
         expandAnimator = ValueAnimator.ofFloat(revealProgress, 0f).apply {
             duration = durationMs
-            interpolator = smoothInterpolator
+            interpolator = collapseInterpolator
             addUpdateListener { anim ->
                 applyProgress(anim.animatedValue as Float)
             }
@@ -299,14 +290,39 @@ class PullToRevealSearchHelper(
                 searchContainer.layoutParams = lp
             }
         }
+        val isCollapsing = !isSearchVisible && activeDragMode == DragMode.NONE
         searchContainer.pivotX = searchContainer.width / 2f
-        searchContainer.pivotY = if (lp != null) nextHeight.toFloat() else searchContainer.height.toFloat()
-        searchContainer.alpha = ((clamped - 0.08f) / 0.92f).coerceIn(0f, 1f)
-        searchContainer.scaleX = 0.96f + 0.04f * clamped
-        searchContainer.scaleY = 0.86f + 0.14f * clamped
-        searchContainer.translationY = (1f - clamped) * (10f * density)
+        searchContainer.pivotY = when {
+            isCollapsing -> 0f
+            lp != null -> nextHeight.toFloat()
+            else -> searchContainer.height.toFloat()
+        }
+        searchContainer.alpha = if (isCollapsing) {
+            clamped
+        } else {
+            ((clamped - 0.08f) / 0.92f).coerceIn(0f, 1f)
+        }
+        searchContainer.scaleX = if (isCollapsing) {
+            0.985f + 0.015f * clamped
+        } else {
+            0.96f + 0.04f * clamped
+        }
+        searchContainer.scaleY = if (isCollapsing) {
+            0.97f + 0.03f * clamped
+        } else {
+            0.86f + 0.14f * clamped
+        }
+        searchContainer.translationY = if (isCollapsing) {
+            0f
+        } else {
+            (1f - clamped) * (10f * density)
+        }
 
-        val childAlpha = ((clamped - 0.22f) / 0.78f).coerceIn(0f, 1f)
+        val childAlpha = if (isCollapsing) {
+            1f
+        } else {
+            ((clamped - 0.22f) / 0.78f).coerceIn(0f, 1f)
+        }
         if (searchContainer is ViewGroup) {
             for (i in 0 until searchContainer.childCount) {
                 searchContainer.getChildAt(i).alpha = childAlpha
@@ -339,7 +355,6 @@ class PullToRevealSearchHelper(
         pendingScrollAction = null
         when (action) {
             ScrollAction.SHOW -> show(animate = true)
-            ScrollAction.HIDE -> hide(animate = true)
         }
     }
 
@@ -352,13 +367,6 @@ class PullToRevealSearchHelper(
                     show(animate = true)
                 } else {
                     hide(animate = true)
-                }
-            }
-            DragMode.PULL_TO_HIDE -> {
-                if (revealProgress <= 0.62f) {
-                    hide(animate = true)
-                } else {
-                    show(animate = true)
                 }
             }
             DragMode.NONE -> Unit
@@ -386,7 +394,6 @@ class PullToRevealSearchHelper(
                 downX = event.rawX
                 downY = event.rawY
                 atTopOnDown = !allowScrollCheck || !recyclerView.canScrollVertically(-1)
-                atBottomOnDown = !allowScrollCheck || !recyclerView.canScrollVertically(1)
                 activeDragMode = DragMode.NONE
                 isVerticalDrag = false
                 gestureHandled = false
@@ -413,7 +420,6 @@ class PullToRevealSearchHelper(
                 }
 
                 val atTop = !allowScrollCheck || !recyclerView.canScrollVertically(-1)
-                val atBottom = !allowScrollCheck || !recyclerView.canScrollVertically(1)
 
                 if (activeDragMode == DragMode.NONE) {
                     if (atTop && dy > 0f && (!isSearchVisible || revealProgress < 1f)) {
@@ -423,48 +429,31 @@ class PullToRevealSearchHelper(
                         pullStartProgress = revealProgress
                         pullStartRawY = if (atTopOnDown) downY + touchSlop else event.rawY
                         pendingScrollAction = null
-                    } else if (atBottom && dy < 0f && canAutoHide() && (isSearchVisible || revealProgress > 0f)) {
-                        expandAnimator?.cancel()
-                        expandAnimator = null
-                        activeDragMode = DragMode.PULL_TO_HIDE
-                        pullStartProgress = revealProgress
-                        pullStartRawY = if (atBottomOnDown) downY - touchSlop else event.rawY
+                    } else if (dy < -touchSlop && canAutoHide() && (isSearchVisible || revealProgress > 0f)) {
+                        gestureHandled = true
                         pendingScrollAction = null
+                        hide(animate = true)
+                        return
                     }
                 }
 
-                when (activeDragMode) {
-                    DragMode.PULL_TO_REVEAL -> {
-                        val pullDelta = (event.rawY - pullStartRawY).coerceAtLeast(0f)
-                        val nextProgress = (pullStartProgress + pullDelta / pullRevealDistancePx)
-                            .coerceIn(0f, 1f)
-                        suppressScrollAccumUntilMs = SystemClock.uptimeMillis() + 120L
-                        if (searchContainer.visibility != View.VISIBLE) {
-                            searchContainer.visibility = View.VISIBLE
-                        }
-                        applyProgress(nextProgress)
-                        if (nextProgress >= 1f) {
-                            isSearchVisible = true
-                            updateClearButtonState()
-                            if (!didTriggerPullHaptic) {
-                                didTriggerPullHaptic = true
-                                pullTarget.performHapticSafe(HapticFeedbackConstants.KEYBOARD_TAP)
-                            }
+                if (activeDragMode == DragMode.PULL_TO_REVEAL) {
+                    val pullDelta = (event.rawY - pullStartRawY).coerceAtLeast(0f)
+                    val nextProgress = (pullStartProgress + pullDelta / pullRevealDistancePx)
+                        .coerceIn(0f, 1f)
+                    suppressScrollAccumUntilMs = SystemClock.uptimeMillis() + 120L
+                    if (searchContainer.visibility != View.VISIBLE) {
+                        searchContainer.visibility = View.VISIBLE
+                    }
+                    applyProgress(nextProgress)
+                    if (nextProgress >= 1f) {
+                        isSearchVisible = true
+                        updateClearButtonState()
+                        if (!didTriggerPullHaptic) {
+                            didTriggerPullHaptic = true
+                            pullTarget.performHapticSafe(HapticFeedbackConstants.KEYBOARD_TAP)
                         }
                     }
-
-                    DragMode.PULL_TO_HIDE -> {
-                        val pushDelta = (pullStartRawY - event.rawY).coerceAtLeast(0f)
-                        val nextProgress = (pullStartProgress - pushDelta / pullHideDistancePx)
-                            .coerceIn(0f, 1f)
-                        suppressScrollAccumUntilMs = SystemClock.uptimeMillis() + 120L
-                        applyProgress(nextProgress)
-                        if (nextProgress <= 0f) {
-                            isSearchVisible = false
-                        }
-                    }
-
-                    DragMode.NONE -> Unit
                 }
             }
 
