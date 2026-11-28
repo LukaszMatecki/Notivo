@@ -189,9 +189,6 @@
     <string name="settings_crypto_strongbox">AES-256-GCM · StrongBox Hardware Keystore</string>
     <string name="settings_crypto_tee">AES-256-GCM · TEE Hardware Keystore</string>
     <string name="settings_crypto_software">AES-256-GCM · Android Keystore</string>
-    <string name="settings_section_reminders">Przypomnienia</string>
-    <string name="settings_high_priority_notifs">Przypomnienia o wysokim priorytecie</string>
-    <string name="settings_high_priority_notifs_desc">Wyróżniaj zadania o wysokim priorytecie w planerze</string>
     <string name="settings_section_data">Dane</string>
     <string name="settings_export_json">Eksport notatek (JSON)</string>
     <string name="settings_export_success">Wyeksportowano notatki do pliku JSON</string>

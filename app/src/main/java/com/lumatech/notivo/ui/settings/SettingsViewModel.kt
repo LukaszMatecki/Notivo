@@ -90,10 +90,6 @@ class SettingsViewModel(
         preferencesRepository.updatePreferences { it.copy(biometricEnabled = enabled) }
     }
 
-    fun setHighPriorityNotifications(enabled: Boolean) {
-        preferencesRepository.updatePreferences { it.copy(highPriorityNotifications = enabled) }
-    }
-
     fun removePin() {
         pinManager.clearPin()
         refreshPinStatus()

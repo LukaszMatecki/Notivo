@@ -101,6 +101,7 @@ class UiIconsAndSettingsRevealTest {
         val root = settingsView.findViewById<View>(R.id.settingsRoot)
         val toolbar = settingsView.findViewById<View>(R.id.settingsToolbar)
         val sections = settingsView.findViewById<ViewGroup>(R.id.settingsContentContainer)
+        assertEquals(null, settingsView.findViewById<View?>(resourcesIdOrZero("switchHighPriority")))
 
         var animatorStarted = false
         NotivoAnimations.playSettingsReveal(

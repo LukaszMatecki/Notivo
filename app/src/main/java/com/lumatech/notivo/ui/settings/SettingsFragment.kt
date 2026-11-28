@@ -159,11 +159,6 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
             viewModel.setBiometricEnabled(isChecked)
         }
 
-        binding.switchHighPriority.setOnCheckedChangeListener { _, isChecked ->
-            if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
-            viewModel.setHighPriorityNotifications(isChecked)
-        }
-
         binding.rowChangePin.setOnClickListener {
             if (viewModel.uiState.value.isPinConfigured) {
                 AuthGateHelper.requestUnlock(
@@ -259,7 +254,6 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
 
             suppressSwitchCallbacks = true
             binding.switchBiometric.isChecked = bioAvailable && prefs.biometricEnabled
-            binding.switchHighPriority.isChecked = prefs.highPriorityNotifications
             suppressSwitchCallbacks = false
         }
 
