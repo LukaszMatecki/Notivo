@@ -99,16 +99,17 @@ class NoteEditorViewModel(
     fun loadNote(noteId: Long, initialFolderId: Long? = null, isAlreadyAuthorized: Boolean = false) {
         if (_uiState.value.isLoaded) return
         val prefs = preferencesRepository.getCurrentPreferences()
+        val sanitizedInitialFolderId = initialFolderId?.takeIf { it > 0L }
 
         if (noteId <= 0L) {
             viewModelScope.launch {
-                val isPrivate = initialFolderId != null &&
-                    getFoldersUseCase().first().any { it.id == initialFolderId && it.isPrivate }
+                val isPrivate = sanitizedInitialFolderId != null &&
+                    getFoldersUseCase().first().any { it.id == sanitizedInitialFolderId && it.isPrivate }
                 _uiState.update {
                     it.copy(
                         noteId = 0L,
                         colorHex = prefs.defaultNoteColorHex,
-                        folderId = initialFolderId,
+                        folderId = sanitizedInitialFolderId,
                         isPrivateFolder = isPrivate,
                         fontSizeOption = prefs.fontSizeOption,
                         isLoaded = true
@@ -126,8 +127,11 @@ class NoteEditorViewModel(
                         _events.send(NoteEditorEvent.ShowError("Nie znaleziono notatki."))
                         return@onSuccess
                     }
-                    val isPrivate = loaded.folderId != null &&
-                        allFolders.any { it.id == loaded.folderId && it.isPrivate }
+                    val sanitizedLoadedFolderId = loaded.folderId?.takeIf { id ->
+                        id > 0L && allFolders.any { it.id == id }
+                    }
+                    val isPrivate = sanitizedLoadedFolderId != null &&
+                        allFolders.any { it.id == sanitizedLoadedFolderId && it.isPrivate }
                     initialSnapshotTitle = loaded.title
                     initialSnapshotContent = loaded.content
                     _uiState.update {
@@ -138,7 +142,7 @@ class NoteEditorViewModel(
                             colorHex = loaded.colorHex,
                             isLocked = loaded.isLocked,
                             isPinned = loaded.isPinned,
-                            folderId = loaded.folderId,
+                            folderId = sanitizedLoadedFolderId,
                             isPrivateFolder = isPrivate,
                             imagePaths = loaded.imagePaths,
                             createdAt = loaded.createdAt,
@@ -178,8 +182,9 @@ class NoteEditorViewModel(
     }
 
     fun updateFolder(folderId: Long?) {
-        val isPrivate = folderId != null && folders.value.any { it.id == folderId && it.isPrivate }
-        _uiState.update { it.copy(folderId = folderId, isPrivateFolder = isPrivate, hasChanges = true) }
+        val sanitized = folderId?.takeIf { it > 0L }
+        val isPrivate = sanitized != null && folders.value.any { it.id == sanitized && it.isPrivate }
+        _uiState.update { it.copy(folderId = sanitized, isPrivateFolder = isPrivate, hasChanges = true) }
     }
 
     fun addImage(path: String) {
@@ -280,12 +285,13 @@ class NoteEditorViewModel(
         viewModelScope.launch {
             saveFolderUseCase(Folder(name = name, colorHex = colorHex, isPrivate = isPrivate))
                 .onSuccess { newFolderId ->
-                    if (isPrivate) {
-                        privateFolderSession.unlock(newFolderId)
+                    val sanitized = newFolderId.takeIf { it > 0L }
+                    if (isPrivate && sanitized != null) {
+                        privateFolderSession.unlock(sanitized)
                     }
                     _uiState.update {
                         it.copy(
-                            folderId = newFolderId,
+                            folderId = sanitized,
                             isPrivateFolder = isPrivate,
                             hasChanges = true
                         )
@@ -373,7 +379,7 @@ class NoteEditorViewModel(
         colorHex = state.colorHex,
         isLocked = state.isLocked,
         isPinned = state.isPinned,
-        folderId = state.folderId,
+        folderId = state.folderId?.takeIf { it > 0L },
         imagePaths = state.imagePaths,
         createdAt = state.createdAt,
         updatedAt = System.currentTimeMillis()

@@ -44,11 +44,19 @@ class UiIconsAndSettingsRevealTest {
             R.drawable.ic_info,
             R.drawable.ic_pin,
             R.drawable.ic_calendar,
-            R.drawable.folder_icon,
-            R.drawable.folder_fill_icon,
-            R.drawable.home_icon,
+            R.drawable.ic_folder,
+            R.drawable.ic_folder_fill,
+            R.drawable.ic_home,
             R.drawable.ic_chevron_left,
-            R.drawable.ic_chevron_right
+            R.drawable.ic_chevron_right,
+            R.drawable.ic_add,
+            R.drawable.ic_folder_add,
+            R.drawable.ic_delete,
+            R.drawable.ic_notes,
+            R.drawable.ic_tasks,
+            R.drawable.ic_rules,
+            R.drawable.ic_close,
+            R.drawable.ic_note_add
         )
 
         drawableIds.forEach { resId ->

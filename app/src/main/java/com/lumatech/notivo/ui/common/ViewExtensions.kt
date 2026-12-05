@@ -14,6 +14,7 @@ import android.text.style.LeadingMarginSpan
 import android.text.style.StrikethroughSpan
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.WindowManager
 import android.view.animation.PathInterpolator
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
@@ -21,8 +22,8 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.IdRes
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
@@ -39,6 +40,7 @@ import com.lumatech.notivo.R
 import com.lumatech.notivo.di.ServiceLocator
 import com.lumatech.notivo.domain.model.TaskPriority
 import com.lumatech.notivo.util.BulletListHelper
+import com.lumatech.notivo.util.NoteColorPalette
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -281,17 +283,21 @@ fun ImageView.styleColorSwatch(
 
 /**
  * Configures a [BottomSheetDialog] with clipped 28dp rounded corners, expanded initial state,
- * smooth dismiss animation, and edge-to-edge navigation/IME bottom inset padding.
+ * smooth dismiss animation, and system navigation bar light/dark icon matching.
  */
-fun BottomSheetDialog.applyNotivoSheetStyle(contentView: View) {
+fun BottomSheetDialog.applyNotivoSheetStyle(@Suppress("UNUSED_PARAMETER") contentView: View) {
     dismissWithAnimation = true
-    val initialBottomPadding = contentView.paddingBottom
-    ViewCompat.setOnApplyWindowInsetsListener(contentView) { view, insets ->
-        val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-        val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-        view.updatePadding(bottom = initialBottomPadding + maxOf(navBottom, imeBottom))
-        insets
+    window?.let { win ->
+        win.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        val isLightBg = !NoteColorPalette.isDarkThemeActive(context)
+        val controller = WindowCompat.getInsetsController(win, win.decorView)
+        controller.isAppearanceLightStatusBars = isLightBg
+        controller.isAppearanceLightNavigationBars = isLightBg
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            win.isNavigationBarContrastEnforced = false
+        }
     }
+
     val configureSheet = {
         findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.let { sheet ->
             sheet.clipToOutline = true
@@ -303,7 +309,6 @@ fun BottomSheetDialog.applyNotivoSheetStyle(contentView: View) {
                 isFitToContents = true
                 state = BottomSheetBehavior.STATE_EXPANDED
             }
-            ViewCompat.requestApplyInsets(contentView)
         }
     }
     if (isShowing) {

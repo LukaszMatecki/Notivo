@@ -128,7 +128,7 @@ class NoteAdapter(
                 binding.tvCardTitle.setTextColor(defaultPrimaryTextColor)
                 binding.tvCardPreview.setTextColor(defaultSecondaryTextColor)
                 binding.tvCardDate.setTextColor(defaultSecondaryTextColor)
-                binding.ivCardPin.imageTintList = ColorStateList.valueOf(defaultPinColor)
+                binding.ivCardPin.imageTintList = null
             } else {
                 binding.lockedPlaceholder.visibility = View.GONE
                 val customBg = NoteColorPalette.resolveBackgroundColor(context, note.colorHex)
@@ -139,13 +139,12 @@ class NoteAdapter(
                 } else {
                     defaultSecondaryTextColor
                 }
-                val pinTintColor = if (isDarkCustomNote) Color.WHITE else defaultPinColor
 
                 binding.noteCardRoot.setCardBackgroundColor(customBg ?: defaultSurfaceColor)
                 binding.tvCardTitle.setTextColor(primaryTextColor)
                 binding.tvCardPreview.setTextColor(secondaryTextColor)
                 binding.tvCardDate.setTextColor(secondaryTextColor)
-                binding.ivCardPin.imageTintList = ColorStateList.valueOf(pinTintColor)
+                binding.ivCardPin.imageTintList = null
 
                 if (note.imagePaths.isNotEmpty()) {
                     binding.cardImageContainer.visibility = View.VISIBLE

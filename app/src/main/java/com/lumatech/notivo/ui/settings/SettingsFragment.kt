@@ -204,7 +204,7 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>(
                 title = getString(R.string.settings_privacy_info),
                 message = getString(R.string.settings_privacy_dialog_msg),
                 positiveText = getString(R.string.action_ok),
-                iconRes = R.drawable.ic_lock
+                iconRes = R.drawable.ic_rules
             )
         }
     }

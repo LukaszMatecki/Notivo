@@ -56,6 +56,9 @@ interface NoteDao {
     @Query("DELETE FROM notes WHERE id = :noteId")
     suspend fun deletePermanently(noteId: Long)
 
+    @Query("UPDATE notes SET folder_id = NULL WHERE folder_id = :folderId")
+    suspend fun unassignFolder(folderId: Long)
+
     @Query("DELETE FROM notes WHERE is_deleted = 1")
     suspend fun emptyTrash()
 }

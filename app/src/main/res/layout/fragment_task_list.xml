@@ -79,6 +79,8 @@
                 android:id="@+id/btnClearTaskSearch"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
                 android:background="@drawable/bg_toolbar_ripple"
                 android:contentDescription="@string/action_clear_search"
                 android:visibility="gone"

@@ -38,7 +38,7 @@
             android:layout_height="48dp"
             android:background="@drawable/bg_toolbar_ripple"
             android:contentDescription="@string/editor_action_folder"
-            app:srcCompat="@drawable/folder_icon"
+            app:srcCompat="@drawable/ic_folder"
             app:tint="?attr/colorOnSurface" />
 
         <ImageButton
@@ -73,7 +73,7 @@
             android:textSize="14sp" />
     </LinearLayout>
 
-    <ScrollView
+    <com.lumatech.notivo.ui.common.NotivoEditorScrollView
         android:id="@+id/editorScrollView"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -139,7 +139,7 @@
                 android:textColorHint="?attr/colorOnSurfaceVariant" />
 
         </LinearLayout>
-    </ScrollView>
+    </com.lumatech.notivo.ui.common.NotivoEditorScrollView>
 
     <!-- Floating Pill Bottom Toolbar -->
     <com.google.android.material.card.MaterialCardView
@@ -173,7 +173,7 @@
                 <ImageButton android:id="@+id/btnActionImage" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:background="@drawable/bg_toolbar_ripple" android:contentDescription="@string/editor_action_image" app:srcCompat="@drawable/ic_image" app:tint="?attr/colorOnSurface" />
             </FrameLayout>
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-                <ImageButton android:id="@+id/btnActionPin" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:background="@drawable/bg_toolbar_ripple" android:contentDescription="@string/editor_action_pin" app:srcCompat="@drawable/ic_pin" app:tint="?attr/colorOnSurface" />
+                <ImageButton android:id="@+id/btnActionPin" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:background="@drawable/bg_toolbar_ripple" android:contentDescription="@string/editor_action_pin" app:srcCompat="@drawable/ic_pin" />
             </FrameLayout>
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
                 <ImageButton android:id="@+id/btnActionChecklist" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="center" android:background="@drawable/bg_toolbar_ripple" android:contentDescription="@string/editor_action_checklist" app:srcCompat="@drawable/ic_bullet_list" app:tint="?attr/colorOnSurface" />

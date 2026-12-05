@@ -314,7 +314,7 @@ class TaskListFragment : BindingFragment<FragmentTaskListBinding>(
                         } else {
                             R.string.task_unarchived_msg
                         },
-                        iconRes = if (event.archived) R.drawable.folder_icon else R.drawable.ic_restore,
+                        iconRes = if (event.archived) R.drawable.ic_folder else R.drawable.ic_restore,
                         duration = Snackbar.LENGTH_LONG,
                         actionLabelRes = R.string.action_undo,
                         onAction = {

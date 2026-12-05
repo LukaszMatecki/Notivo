@@ -507,9 +507,8 @@ class NoteEditorFragment : BindingFragment<FragmentNoteEditorBinding>(
             binding.btnActionLock.contentDescription = getString(R.string.editor_action_lock)
         }
 
-        binding.btnActionPin.imageTintList = ColorStateList.valueOf(
-            if (state.isPinned) primaryColor else normalColor
-        )
+        binding.btnActionPin.imageTintList = null
+        binding.btnActionPin.alpha = if (state.isPinned) 1.0f else 0.42f
     }
 
     private fun renderAttachedImages(paths: List<String>) {

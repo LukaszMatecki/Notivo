@@ -46,19 +46,14 @@ class PullToRevealSearchHelper(
     private val scrollHideThresholdPx = 4f * density
     private val smoothInterpolator = PathInterpolator(0.28f, 0f, 0.12f, 1f)
     private val collapseInterpolator = PathInterpolator(0.28f, 0f, 0.12f, 1f)
-
     private val targetHeightPx: Int
     private val targetTopMarginPx: Int
-
     private var expandAnimator: ValueAnimator? = null
     private var revealProgress: Float
     private var isSearchVisible: Boolean
-
     private var upScrollAccum = 0f
     private var downScrollAccum = 0f
     private var suppressScrollAccumUntilMs = 0L
-
-    // Shared touch state for pull-down reveal and immediate scroll-down collapse
     private var isPointerDown = false
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
     private var downX = 0f

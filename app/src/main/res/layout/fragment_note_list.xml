@@ -33,7 +33,7 @@
             app:layout_constraintBottom_toBottomOf="@id/tvNotesTitle"
             app:layout_constraintEnd_toStartOf="@id/btnSettings"
             app:layout_constraintTop_toTopOf="@id/tvNotesTitle"
-            app:srcCompat="@drawable/folder_icon"
+            app:srcCompat="@drawable/ic_folder"
             app:tint="?attr/colorOnSurface" />
 
         <ImageButton
@@ -92,6 +92,8 @@
                 android:id="@+id/btnClearSearch"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
                 android:background="@drawable/bg_toolbar_ripple"
                 android:contentDescription="@string/action_clear_search"
                 android:visibility="gone"

@@ -128,7 +128,7 @@ class FolderManagerFragment : BindingFragment<FragmentFolderManagerBinding>(
                 NotivoOptionSheet.OptionItem(
                     id = MENU_EDIT,
                     title = getString(R.string.folder_action_rename),
-                    iconRes = R.drawable.folder_icon
+                    iconRes = R.drawable.ic_folder
                 ),
                 NotivoOptionSheet.OptionItem(
                     id = MENU_DELETE,

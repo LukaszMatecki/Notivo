@@ -97,6 +97,22 @@ class NoteListViewModel(
         SessionInputs(filter, rawQuery, prefs, unlockedIds)
     }
 
+    init {
+        viewModelScope.launch {
+            var hasLoadedInitialFolders = false
+            getFoldersUseCase().collect { folders ->
+                if (folders.isNotEmpty()) {
+                    hasLoadedInitialFolders = true
+                }
+                val folderIds = folders.map { it.id }.toSet()
+                val current = filterFlow.value
+                if (current is NoteFilter.ByFolder && hasLoadedInitialFolders && current.folderId !in folderIds) {
+                    filterFlow.value = NoteFilter.All
+                }
+            }
+        }
+    }
+
     val uiState: StateFlow<NoteListUiState> = combine(
         notesFlow,
         getFoldersUseCase(),
@@ -166,9 +182,10 @@ class NoteListViewModel(
             val folder = Folder(name = name, colorHex = colorHex, isPrivate = isPrivate)
             saveFolderUseCase(folder)
                 .onSuccess { newId ->
-                    if (!isPrivate) {
-                        filterFlow.value = NoteFilter.ByFolder(newId)
+                    if (isPrivate) {
+                        privateFolderSession.unlock(newId)
                     }
+                    filterFlow.value = NoteFilter.ByFolder(newId)
                 }
                 .onFailure { error ->
                     _events.send(NoteListEvent.ShowMessage(error.message ?: "Nie udało się utworzyć folderu."))

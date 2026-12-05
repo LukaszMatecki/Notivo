@@ -86,7 +86,11 @@ object NotivoSnackbarHelper {
             if (isError) R.color.notivo_error else R.color.notivo_snackbar_action
         )
         itemBinding.ivSnackbarIcon.setImageResource(effectiveIcon)
-        itemBinding.ivSnackbarIcon.imageTintList = ColorStateList.valueOf(iconTint)
+        if (effectiveIcon == R.drawable.ic_pin) {
+            itemBinding.ivSnackbarIcon.imageTintList = null
+        } else {
+            itemBinding.ivSnackbarIcon.imageTintList = ColorStateList.valueOf(iconTint)
+        }
 
         if (!actionLabel.isNullOrBlank() && onAction != null) {
             itemBinding.btnSnackbarAction.isVisible = true

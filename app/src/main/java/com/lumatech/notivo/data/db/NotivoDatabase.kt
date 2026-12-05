@@ -52,7 +52,15 @@ abstract class NotivoDatabase : RoomDatabase() {
             )
                 .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(SeedFoldersCallback)
+                .addCallback(EnableForeignKeysCallback)
                 .build()
+        }
+
+        private object EnableForeignKeysCallback : Callback() {
+            override fun onOpen(db: SupportSQLiteDatabase) {
+                super.onOpen(db)
+                db.execSQL("PRAGMA foreign_keys = ON;")
+            }
         }
 
         private object SeedFoldersCallback : Callback() {

@@ -60,7 +60,7 @@ class ServiceLocator(context: Context) {
         TaskRepositoryImpl(database.taskDao())
     }
     val folderRepository: FolderRepository by lazy {
-        FolderRepositoryImpl(database.folderDao())
+        FolderRepositoryImpl(database.folderDao(), noteDao = database.noteDao())
     }
 
     // Note use cases

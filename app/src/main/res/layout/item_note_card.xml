@@ -41,7 +41,6 @@
                     android:contentDescription="@string/editor_action_pin"
                     android:visibility="gone"
                     app:srcCompat="@drawable/ic_pin"
-                    app:tint="?attr/colorPrimary"
                     tools:visibility="visible" />
             </LinearLayout>
 

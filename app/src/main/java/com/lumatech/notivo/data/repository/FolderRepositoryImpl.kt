@@ -1,6 +1,7 @@
 package com.lumatech.notivo.data.repository
 
 import com.lumatech.notivo.data.db.dao.FolderDao
+import com.lumatech.notivo.data.db.dao.NoteDao
 import com.lumatech.notivo.data.mapper.DataMappers
 import com.lumatech.notivo.domain.model.Folder
 import com.lumatech.notivo.domain.repository.FolderRepository
@@ -15,7 +16,8 @@ import kotlinx.coroutines.withContext
  */
 class FolderRepositoryImpl(
     private val folderDao: FolderDao,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val noteDao: NoteDao? = null
 ) : FolderRepository {
 
     override fun observeFolders(): Flow<List<Folder>> =
@@ -30,12 +32,19 @@ class FolderRepositoryImpl(
 
     override suspend fun saveFolder(folder: Folder): Result<Long> = runCatching {
         withContext(ioDispatcher) {
-            folderDao.insert(DataMappers.folderDomainToEntity(folder))
+            val entity = DataMappers.folderDomainToEntity(folder)
+            if (entity.id > 0L) {
+                folderDao.update(entity)
+                entity.id
+            } else {
+                folderDao.insert(entity)
+            }
         }
     }
 
     override suspend fun deleteFolder(folderId: Long): Result<Unit> = runCatching {
         withContext(ioDispatcher) {
+            noteDao?.unassignFolder(folderId)
             folderDao.deleteById(folderId)
         }
     }

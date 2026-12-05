@@ -110,7 +110,7 @@ class FolderPickerBottomSheet : BottomSheetDialogFragment() {
         row.cardOptionItem.strokeWidth = 0
 
         row.ivOptionIcon.isVisible = true
-        row.ivOptionIcon.setImageResource(R.drawable.folder_icon)
+        row.ivOptionIcon.setImageResource(R.drawable.ic_folder)
         val iconColor = colorHex?.let { runCatching { Color.parseColor(it) }.getOrNull() }
             ?: if (isSelected) selectedContent else normalVariant
         row.ivOptionIcon.imageTintList = ColorStateList.valueOf(iconColor)

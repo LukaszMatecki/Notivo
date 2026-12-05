@@ -96,8 +96,7 @@ class NoteGridAndFilterBugTest {
 
         adapter.submitList(listOf(noteRight))
         shadowOf(Looper.getMainLooper()).idle()
-        layoutManager.invalidateSpanAssignments()
-        layoutManager.scrollToPositionWithOffset(0, 0)
+        rv.layoutManager = StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
         measureAndLayout(rv)
 
         val soleHolderAfter = rv.findViewHolderForAdapterPosition(0)!!

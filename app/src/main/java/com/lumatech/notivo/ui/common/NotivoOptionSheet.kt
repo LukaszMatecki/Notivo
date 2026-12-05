@@ -57,8 +57,14 @@ object NotivoOptionSheet {
         val errorColor = ContextCompat.getColor(context, R.color.notivo_error)
         val destructiveBg = ColorUtils.setAlphaComponent(errorColor, 22)
 
-        options.forEach { item ->
+        options.forEachIndexed { index, item ->
             val row = ItemOptionSheetBinding.inflate(inflater, sheetBinding.llOptionsContainer, false)
+            if (index == options.lastIndex) {
+                val params = row.cardOptionItem.layoutParams as? android.view.ViewGroup.MarginLayoutParams
+                params?.bottomMargin = 0
+                row.cardOptionItem.layoutParams = params
+            }
+
             row.tvOptionTitle.text = item.title
             row.tvOptionSubtitle.text = item.subtitle
             row.tvOptionSubtitle.isVisible = !item.subtitle.isNullOrBlank()
@@ -85,9 +91,13 @@ object NotivoOptionSheet {
             if (item.iconRes != null) {
                 row.ivOptionIcon.isVisible = true
                 row.ivOptionIcon.setImageResource(item.iconRes)
-                row.ivOptionIcon.imageTintList = ColorStateList.valueOf(
-                    if (item.isDestructive || item.isSelected) contentColor else normalVariantColor
-                )
+                if (item.iconRes == R.drawable.ic_pin) {
+                    row.ivOptionIcon.imageTintList = null
+                } else {
+                    row.ivOptionIcon.imageTintList = ColorStateList.valueOf(
+                        if (item.isDestructive || item.isSelected) contentColor else normalVariantColor
+                    )
+                }
             } else {
                 row.ivOptionIcon.isVisible = false
             }
